@@ -28,9 +28,8 @@ Python 3.10~3.11（TensorFlow 兼容性），依赖见 `requirements.txt`（nump
 
 ```bash
 cd 06-electrical-cup-2025
-python3.11 -m venv .venv && source .venv/bin/activate
-python -m pip install -U pip
-pip install -r requirements.txt
+uv venv .venv --python 3.12 && source .venv/bin/activate
+uv pip install -r requirements.txt
 ```
 
 ### 2. 数据准备
@@ -41,8 +40,8 @@ pip install -r requirements.txt
 
 ```bash
 cd 06-electrical-cup-2025
-python3.11 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+uv venv .venv --python 3.12 && source .venv/bin/activate
+uv pip install -r requirements.txt
 # 按 data/README.md 准备原始数据，放入 code/problem*/ 对应目录
 cd code/problem1/stanford
 python 1_to_my_data.py && python 2_add_date.py && python problem1.py

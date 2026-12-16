@@ -26,9 +26,8 @@ Python 3.10+，依赖见 `requirements.txt`（numpy / pandas / matplotlib / scik
 
 ```bash
 cd 05-statistical-modeling-2025
-python3.11 -m venv .venv && source .venv/bin/activate
-python -m pip install -U pip
-pip install -r requirements.txt
+uv venv .venv --python 3.12 && source .venv/bin/activate
+uv pip install -r requirements.txt
 ```
 
 ### 2. 数据准备
@@ -39,8 +38,8 @@ pip install -r requirements.txt
 
 ```bash
 cd 05-statistical-modeling-2025
-python3.11 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+uv venv .venv --python 3.12 && source .venv/bin/activate
+uv pip install -r requirements.txt
 cd code
 python sem.py      # SEM 路径模型与图
 python xghost.py   # XGBoost 预测（输出到 xgboost_results/）

@@ -24,9 +24,8 @@ Python 3.10+，依赖见 `requirements.txt`（numpy / matplotlib / networkx）
 
 ```bash
 cd 02-huashu-cup-2024
-python3.11 -m venv .venv && source .venv/bin/activate
-python -m pip install -U pip
-pip install -r requirements.txt
+uv venv .venv --python 3.12 && source .venv/bin/activate
+uv pip install -r requirements.txt
 ```
 
 ### 2. 数据准备
@@ -37,8 +36,8 @@ pip install -r requirements.txt
 
 ```bash
 cd 02-huashu-cup-2024
-python3.11 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+uv venv .venv --python 3.12 && source .venv/bin/activate
+uv pip install -r requirements.txt
 cd code
 python 山的路线图.py               # 路线/网络可视化
 python 第三问，Dijkstra算法.py      # 最短路径基准

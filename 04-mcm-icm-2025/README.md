@@ -25,9 +25,8 @@ Python 3.10~3.11（open3d 对 3.13 支持有限），依赖见 `requirements.txt
 
 ```bash
 cd 04-mcm-icm-2025
-python3.11 -m venv .venv && source .venv/bin/activate
-python -m pip install -U pip
-pip install -r requirements.txt
+uv venv .venv --python 3.12 && source .venv/bin/activate
+uv pip install -r requirements.txt
 ```
 
 ### 2. 数据准备
@@ -38,8 +37,8 @@ pip install -r requirements.txt
 
 ```bash
 cd 04-mcm-icm-2025
-python3.11 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+uv venv .venv --python 3.12 && source .venv/bin/activate
+uv pip install -r requirements.txt
 # 将点云与中间数据放入 code 对应目录（参考 data/README.md 与脚本内文件名）
 cd code/data-analysis
 python 0.open3d.py          # 点云读取与格式转换（e57 → ply/csv）

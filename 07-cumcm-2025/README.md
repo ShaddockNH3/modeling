@@ -26,9 +26,8 @@ Python 3.10+，依赖见 `requirements.txt`（numpy / pandas / matplotlib / scip
 
 ```bash
 cd 07-cumcm-2025
-python3.11 -m venv .venv && source .venv/bin/activate
-python -m pip install -U pip
-pip install -r requirements.txt
+uv venv .venv --python 3.12 && source .venv/bin/activate
+uv pip install -r requirements.txt
 ```
 
 ### 2. 数据准备
@@ -39,8 +38,8 @@ pip install -r requirements.txt
 
 ```bash
 cd 07-cumcm-2025
-python3.11 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+uv venv .venv --python 3.12 && source .venv/bin/activate
+uv pip install -r requirements.txt
 cd code
 python Q1/problem1_final_model.py   # 问题1 几何遮蔽模型
 python Q2/problem2_ga.py            # 问题2 遗传算法优化

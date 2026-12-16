@@ -26,10 +26,9 @@
 
 ```bash
 cd 03-cumcm-2024
-python3.12 -m venv .venv && source .venv/bin/activate
-python -m pip install -U pip
-pip install -r requirements.lock.txt      # 实测通过环境
-# 或：pip install -r requirements.txt
+uv venv .venv --python 3.12 && source .venv/bin/activate
+uv pip install -r requirements.lock.txt      # 实测通过环境
+# 或：uv pip install -r requirements.txt
 
 cd code
 # 问题 1：抽样检测方案与可视化

@@ -27,10 +27,9 @@
 
 ```bash
 cd 01-electrical-cup-2024
-python3.12 -m venv .venv && source .venv/bin/activate
-python -m pip install -U pip
-pip install -r requirements.lock.txt      # 精确复现实测环境
-# 或仅装直接依赖：pip install -r requirements.txt
+uv venv .venv --python 3.12 && source .venv/bin/activate
+uv pip install -r requirements.lock.txt      # 精确复现实测环境
+# 或仅装直接依赖：uv pip install -r requirements.txt
 ```
 
 ### 2. 获取数据

@@ -39,11 +39,10 @@
 git clone https://github.com/ShaddockNH3/modeling.git
 cd modeling/<project>
 
-# 2. 创建环境（建议 Python 3.10 ~ 3.11；TensorFlow/Open3D 对 3.13 支持有限）
-python3.11 -m venv .venv
+# 2. 创建环境（建议 Python 3.10 ~ 3.12；TensorFlow/Open3D 对 3.13 支持有限）
+uv venv .venv --python 3.12
 source .venv/bin/activate
-python -m pip install -U pip
-pip install -r requirements.txt
+uv pip install -r requirements.txt
 
 # 3. 准备数据：按该目录 data/README.md 的说明从官方渠道下载附件
 #    放到 README 中写明的路径（多数脚本默认读取当前目录下的数据文件）
