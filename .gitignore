@@ -1,0 +1,36 @@
+# --- 本地环境与缓存 ---
+myenv/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# --- IDE / 系统 ---
+.idea/
+.vs/
+*.ipch
+*.suo
+.DS_Store
+Thumbs.db
+.workbuddy/
+
+# --- 原始数据与附件（请按 README 从官方渠道获取，不随仓库分发） ---
+data/*
+!data/README.md
+*.e57
+*.ply
+*.rar
+*.zip
+*.joblib
+*.keras
+*.h5
+*.pkl
+*.mat
+
+# --- 大体积表格/点云/模型文件 ---
+*.csv
+*.xls
+*.xlsx
+!*/results/*.xlsx
+!*/results/**/*.xlsx
