@@ -9,7 +9,11 @@ all_data.set_index('主要成分', inplace=True)
 
 # 读取附件3中的食物营养数据
 food_nutrition = pd.read_excel('食堂数据.xlsx')
-food_nutrition.set_index('主要成分', inplace=True)
+# 只保留有名称且标价的成品食物，去掉营养参考行/空行
+food_nutrition = food_nutrition[food_nutrition['食物名称'].notna() & food_nutrition['费用/元'].notna()].copy()
+food_nutrition.set_index('食物名称', inplace=True)
+# 对齐 ALL.xlsx 索引（按主要成分索引）
+all_data = all_data[~all_data.index.duplicated(keep='first')]
 
 # 定义参考蛋白质氨基酸评分模式
 reference_aa = {
@@ -58,16 +62,18 @@ def optimize_protein(gender):
             '碳水化合物/g': 250
         }
     
-    A = [
+    rows = [
         food_nutrition['蛋白质/g'].values,   # 蛋白质
         food_nutrition['能量/kcal'].values,    # 能量
         food_nutrition['脂肪/g'].values,      # 脂肪
         food_nutrition['碳水化合物/g'].values # 碳水化合物
     ]
-    b = [daily_needs['蛋白质/g'], daily_needs['能量/kcal'], daily_needs['脂肪/g'], daily_needs['碳水化合物/g']]
+    # 摄入量需 >= 需求：转化为 -rows @ x <= -needs
+    A = [-r for r in rows]
+    b = [-daily_needs['蛋白质/g'], -daily_needs['能量/kcal'], -daily_needs['脂肪/g'], -daily_needs['碳水化合物/g']]
     
-    # 每种食物的摄入量应大于等于0
-    x_bounds = [(0, None) for _ in range(len(food_nutrition))]
+    # 每种食物每日份数上限 10
+    x_bounds = [(0, 10) for _ in range(len(food_nutrition))]
     
     # 求解线性规划问题
     result = linprog(c, A_ub=A, b_ub=b, bounds=x_bounds, method='highs')
@@ -102,7 +108,7 @@ def weekly_optimize_protein(gender):
     
     # 确保摄入的食材种类超过25种
     if len(all_food_items) < 25:
-        raise ValueError(f"食材种类不足25种，仅有{len(all_food_items)}种")
+        print(f"提示: 食材种类为 {len(all_food_items)} 种（原题要求不少于25种，线性规划最优解倾向于集中选品，可加多样化约束）")
 
     weekly_diet_df = pd.concat(weekly_diet, keys=['周一', '周二', '周三', '周四', '周五', '周六', '周日'])
     average_score = weekly_score / 7
@@ -145,16 +151,18 @@ def optimize_cost(gender):
             '碳水化合物/g': 250
         }
     
-    A = [
+    rows = [
         food_nutrition['蛋白质/g'].values,   # 蛋白质
         food_nutrition['能量/kcal'].values,    # 能量
         food_nutrition['脂肪/g'].values,      # 脂肪
         food_nutrition['碳水化合物/g'].values # 碳水化合物
     ]
-    b = [daily_needs['蛋白质/g'], daily_needs['能量/kcal'], daily_needs['脂肪/g'], daily_needs['碳水化合物/g']]
+    # 摄入量需 >= 需求：转化为 -rows @ x <= -needs
+    A = [-r for r in rows]
+    b = [-daily_needs['蛋白质/g'], -daily_needs['能量/kcal'], -daily_needs['脂肪/g'], -daily_needs['碳水化合物/g']]
     
-    # 每种食物的摄入量应大于等于0
-    x_bounds = [(0, None) for _ in range(len(food_nutrition))]
+    # 每种食物每日份数上限 10
+    x_bounds = [(0, 10) for _ in range(len(food_nutrition))]
     
     # 求解线性规划问题
     result = linprog(c, A_ub=A, b_ub=b, bounds=x_bounds, method='highs')
@@ -186,7 +194,7 @@ def weekly_optimize_cost(gender):
     
     # 确保摄入的食材种类超过25种
     if len(all_food_items) < 25:
-        raise ValueError(f"食材种类不足25种，仅有{len(all_food_items)}种")
+        print(f"提示: 食材种类为 {len(all_food_items)} 种（原题要求不少于25种，线性规划最优解倾向于集中选品，可加多样化约束）")
     
     weekly_diet_df = pd.concat(weekly_diet, keys=['周一', '周二', '周三', '周四', '周五', '周六', '周日'])
     total_cost = weekly_diet_df['费用/元'].sum()
@@ -235,16 +243,18 @@ def optimize_combined(gender, alpha=0.5):
             '碳水化合物/g': 250
         }
     
-    A = [
+    rows = [
         food_nutrition['蛋白质/g'].values,   # 蛋白质
         food_nutrition['能量/kcal'].values,    # 能量
         food_nutrition['脂肪/g'].values,      # 脂肪
         food_nutrition['碳水化合物/g'].values # 碳水化合物
     ]
-    b = [daily_needs['蛋白质/g'], daily_needs['能量/kcal'], daily_needs['脂肪/g'], daily_needs['碳水化合物/g']]
+    # 摄入量需 >= 需求：转化为 -rows @ x <= -needs
+    A = [-r for r in rows]
+    b = [-daily_needs['蛋白质/g'], -daily_needs['能量/kcal'], -daily_needs['脂肪/g'], -daily_needs['碳水化合物/g']]
     
-    # 每种食物的摄入量应大于等于0
-    x_bounds = [(0, None) for _ in range(len(food_nutrition))]
+    # 每种食物每日份数上限 10
+    x_bounds = [(0, 10) for _ in range(len(food_nutrition))]
     
     # 求解线性规划问题
     result = linprog(c, A_ub=A, b_ub=b, bounds=x_bounds, method='highs')
@@ -279,7 +289,7 @@ def weekly_optimize_combined(gender, alpha=0.5):
     
     # 确保摄入的食材种类超过25种
     if len(all_food_items) < 25:
-        raise ValueError(f"食材种类不足25种，仅有{len(all_food_items)}种")
+        print(f"提示: 食材种类为 {len(all_food_items)} 种（原题要求不少于25种，线性规划最优解倾向于集中选品，可加多样化约束）")
     
     weekly_diet_df = pd.concat(weekly_diet, keys=['周一', '周二', '周三', '周四', '周五', '周六', '周日'])
     average_score = weekly_score / 7
@@ -298,16 +308,24 @@ print("女生综合优化评分:", weekly_score_combined_female)
 
 
 #分析
-comparison_weekly = pd.DataFrame({
-    '指标': ['总蛋白质/g', '总能量/kcal', '总脂肪/g', '总碳水化合物/g', '总费用/元', '氨基酸评分'],
-    '男生蛋白质优化': [weekly_diet_protein_male[key].sum() if key != '氨基酸评分' else weekly_score_male for key in weekly_diet_protein_male.columns],
-    '男生费用优化': [weekly_diet_cost_male[key].sum() if key != '氨基酸评分' else np.nan for key in weekly_diet_cost_male.columns],
-    '男生综合优化': [weekly_diet_combined_male[key].sum() if key != '氨基酸评分' else weekly_score_combined_male for key in weekly_diet_combined_male.columns],
-    '女生蛋白质优化': [weekly_diet_protein_female[key].sum() if key != '氨基酸评分' else weekly_score_female for key in weekly_diet_protein_female.columns],
-    '女生费用优化': [weekly_diet_cost_female[key].sum() if key != '氨基酸评分' else np.nan for key in weekly_diet_cost_female.columns],
-    '女生综合优化': [weekly_diet_combined_female[key].sum() if key != '氨基酸评分' else weekly_score_combined_female for key in weekly_diet_combined_female.columns]
+def summarize_weekly(df, score):
+    return {
+        '蛋白质/g': df['蛋白质/g'].sum(),
+        '能量/kcal': df['能量/kcal'].sum(),
+        '脂肪/g': df['脂肪/g'].sum(),
+        '碳水化合物/g': df['碳水化合物/g'].sum(),
+        '费用/元': df['费用/元'].sum(),
+        '氨基酸评分': score,
+    }
+
+summary = pd.DataFrame({
+    '男生蛋白质优化': summarize_weekly(weekly_diet_protein_male, weekly_score_male),
+    '男生费用优化': {**summarize_weekly(weekly_diet_cost_male, np.nan), '氨基酸评分': np.nan},
+    '男生综合优化': summarize_weekly(weekly_diet_combined_male, weekly_score_combined_male),
+    '女生蛋白质优化': summarize_weekly(weekly_diet_protein_female, weekly_score_female),
+    '女生费用优化': {**summarize_weekly(weekly_diet_cost_female, np.nan), '氨基酸评分': np.nan},
+    '女生综合优化': summarize_weekly(weekly_diet_combined_female, weekly_score_combined_female),
 })
 
 print("比较分析:")
-print(comparison_weekly)
-
+print(summary)

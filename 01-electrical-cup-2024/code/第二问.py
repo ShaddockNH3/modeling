@@ -6,6 +6,8 @@ from scipy.optimize import linprog
 all_data = pd.read_excel('ALL.xlsx')
 all_data.set_index('主要成分', inplace=True)
 food_nutrition = pd.read_excel('食堂数据.xlsx')
+# 只保留有名称且标价的成品食物，去掉营养参考行/空行
+food_nutrition = food_nutrition[food_nutrition['食物名称'].notna() & food_nutrition['费用/元'].notna()].copy()
 food_nutrition.set_index('食物名称', inplace=True)
 
 # 检查数据并填充缺失值
@@ -52,23 +54,19 @@ def optimize_protein(gender):
             '碳水化合物/g': (220, 280)
         }
 
-    A_ub = [
+    # 营养摄入上下限约束：lower <= A x <= upper
+    A_rows = [
         food_nutrition['蛋白质/g'].values,
         food_nutrition['能量/kcal'].values,
         food_nutrition['脂肪/g'].values,
         food_nutrition['碳水化合物/g'].values
     ]
-    b_ub = [upper for _, upper in daily_needs.values()]
+    A_ub = A_rows + [-a for a in A_rows]
+    b_ub = [upper for _, upper in daily_needs.values()] + [-lower for lower, _ in daily_needs.values()]
+    A_eq = None
+    b_eq = None
 
-    A_eq = [
-        food_nutrition['蛋白质/g'].values,
-        food_nutrition['能量/kcal'].values,
-        food_nutrition['脂肪/g'].values,
-        food_nutrition['碳水化合物/g'].values
-    ]
-    b_eq = [lower for lower, _ in daily_needs.values()]
-
-    x_bounds = [(0, None) for _ in range(len(food_nutrition))]
+    x_bounds = [(0, 10) for _ in range(len(food_nutrition))]
 
     print("目标函数:", c)
     print("约束矩阵 (不等式):", A_ub)
@@ -125,23 +123,19 @@ def optimize_cost(gender):
             '碳水化合物/g': (220, 280)
         }
 
-    A_ub = [
+    # 营养摄入上下限约束：lower <= A x <= upper
+    A_rows = [
         food_nutrition['蛋白质/g'].values,
         food_nutrition['能量/kcal'].values,
         food_nutrition['脂肪/g'].values,
         food_nutrition['碳水化合物/g'].values
     ]
-    b_ub = [upper for _, upper in daily_needs.values()]
+    A_ub = A_rows + [-a for a in A_rows]
+    b_ub = [upper for _, upper in daily_needs.values()] + [-lower for lower, _ in daily_needs.values()]
+    A_eq = None
+    b_eq = None
 
-    A_eq = [
-        food_nutrition['蛋白质/g'].values,
-        food_nutrition['能量/kcal'].values,
-        food_nutrition['脂肪/g'].values,
-        food_nutrition['碳水化合物/g'].values
-    ]
-    b_eq = [lower for lower, _ in daily_needs.values()]
-
-    x_bounds = [(0, None) for _ in range(len(food_nutrition))]
+    x_bounds = [(0, 10) for _ in range(len(food_nutrition))]
 
     print("目标函数:", c)
     print("约束矩阵 (不等式):", A_ub)
