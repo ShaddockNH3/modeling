@@ -3,7 +3,7 @@
 个人数学建模竞赛与项目档案：历年赛题的**论文、求解代码、结果图表与复现说明**。
 
 - 作者：shaddocknh3
-- 仓库：<https://github.com/ShaddockNH3/modeling>（私有，整理完成后公开）
+- 仓库：<https://github.com/ShaddockNH3/modeling>
 - 许可：代码 [MIT](./LICENSE)；论文、图表、文档与演示文稿 CC BY-NC-SA 4.0
 
 ## 项目总览
