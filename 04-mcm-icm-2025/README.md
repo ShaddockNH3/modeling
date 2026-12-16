@@ -19,21 +19,21 @@ F 奖（Finalist，A 题）
 
 ## 数据获取
 
-派生数据已打包在 GitHub Release（标签 `data-v1`，约 5.2 MB）：
+派生数据与小体积点云已打包在 GitHub Release（标签 `data-v1`，约 5.7 MB）：
 
 ```bash
 gh release download data-v1 -R ShaddockNH3/modeling -p "04-mcm-icm-2025-derived-data.zip"
 unzip 04-mcm-icm-2025-derived-data.zip -d code/
 ```
 
-> 压缩包内容：`code/q2_1.csv`~`q2_6.csv`、`code/data1.csv`~`data6.csv`、`code/data-analysis/data.csv`、`code/data-analysis/q1.csv`、`code/data-analysis/detailed_surface_data.csv`。
-> 原始点云（`.e57`/`.ply`，约 767 MB）与转换所需的 `converted_file.ply`、`*.ply` 体积过大，未随仓库/Release 分发，运行 `00_ply_to_csv.py`、`q4_ply_to_csv.py` 前需从官方渠道获取原始数据。
+> 压缩包内容：`code/q2_1.csv`~`q2_6.csv`、`code/data1.csv`~`data6.csv`、`code/data-analysis/data.csv`、`code/data-analysis/q1.csv`、`code/data-analysis/detailed_surface_data.csv`、`code/1.ply`~`6.ply`（供 `q4_ply_to_csv.py` 使用）、`code/data-analysis/converted_file.ply`（供 `00_ply_to_csv.py` 使用）。
+> 完整原始点云集合中体量较大的 `.e57`/`.ply`（约 767 MB）仍未随仓库分发；上述脚本已使用 Release 内的小体积点云验证通过。
 
 ## 环境要求
 
 - Python 3.12（实测 3.12.3）
 - 依赖：`numpy`、`pandas`、`matplotlib`、`scipy`、`scikit-learn`、`seaborn`、`open3d`
-- `open3d` 在 macOS 上需要 `libusb` 动态库；本次测试机缺少 `libusb-1.0.0.dylib`，导致两个 `open3d` 脚本无法在本机实测（Linux/Colab 或安装 `libusb` 后可运行）。
+- `open3d` 在 macOS 上需要 `libusb` 动态库（`brew install libusb`）；本次实测通过系统已有的 `libusb-1.0.0.dylib`（设置 `DYLD_LIBRARY_PATH` 指向其所在目录）使两个 `open3d` 脚本正常运行。
 
 ## 快速开始
 
@@ -58,7 +58,7 @@ MPLBACKEND=Agg python q4_linear_regression.py
 
 ## 实测验证记录（2026-12-16）
 
-环境：Python 3.12.3 + 派生数据，`MPLBACKEND=Agg`。20 个脚本中 **18/20 exit 0**：
+环境：Python 3.12.3 + 派生数据，`MPLBACKEND=Agg`。20 个脚本 **20/20 全部 exit 0**：
 
 | 脚本 | 状态 | 关键输出（实测） |
 | --- | --- | --- |
@@ -68,9 +68,11 @@ MPLBACKEND=Agg python q4_linear_regression.py
 | `data-analysis/14_visualize_q1.py` | ✅ | 读取 `q1.csv` 绘制可视化 |
 | `q4_field_features.py` | ✅ | 读取 data1~6.csv，输出梯度/旋度/散度特征并保存 `q2_1.csv`~`q2_6.csv`（约 45 s） |
 | `q4_linear_regression.py` | ✅ | 读取 `q2_*.csv` 输出线性回归结果与残差 |
-| `data-analysis/00_ply_to_csv.py` | ⛔ | 需原始 `converted_file.ply` 与 `libusb`（本机缺动态库） |
-| `q4_ply_to_csv.py` | ⛔ | 同上，需原始 `.ply` 点云与 `libusb` |
+| `data-analysis/00_ply_to_csv.py` | ✅ | 读取 `converted_file.ply` 生成 `data.csv`（Data saved to data.csv；需 libusb） |
+| `q4_ply_to_csv.py` | ✅ | 读取 `1.ply`~`6.ply` 生成 `data1.csv`~`data6.csv`（需 libusb） |
 | 其余 12 个脚本 | ✅ | 均可直接运行并正常退出 |
+
+> open3d 运行方式补充：`DYLD_LIBRARY_PATH=<libusb 所在目录> MPLBACKEND=Agg python ...`；Linux/Colab 一般无需额外设置。
 
 ### 清理内容
 

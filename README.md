@@ -13,7 +13,7 @@
 | 01 | [`01-electrical-cup-2024`](./01-electrical-cup-2024) | 2024 电工杯 B 题：大学生平衡膳食食谱优化 | 国家级三等奖（不设省奖） | ✅ 实测 5/5 脚本（修复线性规划约束 bug） |
 | 02 | [`02-huashu-cup-2024`](./02-huashu-cup-2024) | 2024 华数杯 C 题：旅游路径规划 | 省级三等奖 | ✅ 实测 7/7 脚本（修复 Dijkstra 超时、蚁群、GA 适应度；示例数据） |
 | 03 | [`03-cumcm-2024`](./03-cumcm-2024) | 2024 全国大学生数学建模竞赛 B 题：生产决策优化 | 省级一等奖 | ✅ 实测 16/16 脚本 |
-| 04 | [`04-mcm-icm-2025`](./04-mcm-icm-2025) | 2025 MCM/ICM A 题：Stairway to Wear | F 奖（Finalist） | ⚠️ 实测 18/20 脚本（2 个 open3d 点云转换脚本受本机 libusb 缺失限制，另需原始点云） |
+| 04 | [`04-mcm-icm-2025`](./04-mcm-icm-2025) | 2025 MCM/ICM A 题：Stairway to Wear | F 奖（Finalist） | ✅ 实测 20/20 脚本（open3d 需 libusb；小体积点云已放 Release） |
 | 05 | [`05-statistical-modeling-2025`](./05-statistical-modeling-2025) | 2025 统计建模：“鹊桥”算法 | 未提交 | ✅ 实测 3/3 脚本（脚本内为模拟数据，非论文原始统计数据） |
 | 06 | [`06-electrical-cup-2025`](./06-electrical-cup-2025) | 2025 电工杯 A 题：光伏功率日前预测 | 国家级二等奖 | 🛠 代码清理/静态检查完成；待数据发布与 TensorFlow 端到端实测 |
 | 07 | [`07-cumcm-2025`](./07-cumcm-2025) | 2025 全国大学生数学建模竞赛 A 题：无人机烟幕干扰弹投放策略 | 省级一等奖 | ✅ 实测 28/29 脚本（1 个长时优化脚本 >3 分钟未跑完） |
@@ -53,12 +53,12 @@ uv pip install -r requirements.txt     # 已验证专题可装 requirements.lock
 
 ## 复现与代码清理
 
-- **已验证**：01、02、03、05、07（28/29）；04 通过 18/20（剩 2 个 open3d 脚本受环境/原始点云限制）；详见各目录 README 的「实测验证记录」。
+- **已验证**：01、02、03、04、05、07（28/29）；详见各目录 README 的「实测验证记录」。
 - **待完成**：06 —— 代码已清理并通过静态检查，但依赖 TensorFlow 与 170 MB+ 原始数据，端到端训练尚未实测。
 - **代码清理（2026-12-16）**：清理全部专题中的 AI 生成残留（拟人化注释/输出、emoji、口语化提示、「此处省略函数、请复制上一版」占位注释）；删除空文件、Hello World 占位入口、重复副本与残缺占位模块（如 07 的 `uav-optimizer/`）；04 的脚本改为英文可读文件名；修复多处运行期 bug（详见各专题 README）。
 - **数据 Release**：<https://github.com/ShaddockNH3/modeling/releases/tag/data-v1>
   - `01-electrical-cup-2024-data.zip`：`ALL.xlsx`、`食堂数据.xlsx`
-  - `04-mcm-icm-2025-derived-data.zip`：美赛派生 CSV（q1/q2/data1~6/detailed_surface_data）
+  - `04-mcm-icm-2025-derived-data.zip`：美赛派生 CSV + 小体积点云（q1/q2/data1~6、1.ply~6.ply、converted_file.ply）
   - 其余专题数据将按需继续补充
 - **数据边界**：官方赛题/附件、第三方论文/年鉴/书籍、767 MB 原始点云、含个人信息的报名表格均未入库。
 
