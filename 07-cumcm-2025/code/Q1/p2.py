@@ -19,7 +19,7 @@ R_CYLINDER = 7.0
 H_CYLINDER = 10.0
 P_CYLINDER_BASE_CENTER = np.array([0.0, 200.0, 5.0])
 
-# --- ✨【核心】使用您指定的、来自问题二的最优策略参数 ---
+# --- 使用您指定的、来自问题二的最优策略参数 ---
 FLIGHT_ANGLE_DEG = 177.71  # 飞行角度 (度)
 V_FY1_SPEED = 80.34       # 飞行速度 (m/s)
 T_DROP = 0.16             # 投放时间 (s)
@@ -39,7 +39,7 @@ def get_pos_drone(t): return P_FY1_START + V_FY1_VECTOR * t
 
 # --- 3. 计算烟幕弹关键节点 ---
 p_drop = get_pos_drone(T_DROP)
-# ✨【核心勘误】使用正确的全局变量 T_FUSE
+# 使用正确的全局变量 T_FUSE
 p_detonation = p_drop + V_FY1_VECTOR * T_FUSE - np.array([0, 0, 0.5 * G * (T_FUSE**2)])
 t_detonation_start = T_DROP + T_FUSE
 t_smoke_end = t_detonation_start + T_SMOKE_DURATION

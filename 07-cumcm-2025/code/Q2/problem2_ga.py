@@ -24,7 +24,6 @@ P_TRUE_TARGET_CENTER = P_CYLINDER_BASE_CENTER + np.array([0, 0, H_CYLINDER / 2])
 
 # a. 质心代理模型评估函数 (GA优化时使用的)
 def calculate_time_centroid(strategy):
-    # 这个函数与 problem2_ga_final.py 中的函数完全相同
     flight_angle_deg, flight_speed, t_drop, t_fuse = strategy
     flight_angle_rad = np.deg2rad(flight_angle_deg)
     dir_fy1 = np.array([np.cos(flight_angle_rad), np.sin(flight_angle_rad), 0])
@@ -82,7 +81,6 @@ def calculate_time_cylinder_dual(strategy):
     
     # 动态轮廓点生成函数 (内嵌)
     def get_dynamic_silhouette_points(missile_pos, num_points_circle=16, num_points_line=8):
-        # ... (此处省略函数的完整代码, 与上一个回答中的完全相同)
         c_xy = P_CYLINDER_BASE_CENTER[:2]
         m_xy = missile_pos[:2]
         v_cm = m_xy - c_xy

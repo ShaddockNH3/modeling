@@ -34,7 +34,7 @@ try:
 
     # 6. 将处理后的数据保存到新的CSV文件
     df_15min_filtered.to_csv(output_csv_path, index=False)
-    print(f"\n处理完成的数据已保存到: {output_csv_path}，快去看看吧！")
+    print(f"\n处理完成的数据已保存到: {output_csv_path}，快去看看。")
 
 except FileNotFoundError:
     print(f"找不到文件 '{csv_file_path}'，检查一下文件名和路径对不对呀？")

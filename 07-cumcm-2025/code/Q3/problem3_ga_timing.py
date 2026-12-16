@@ -18,8 +18,6 @@ T_SMOKE_DURATION = 20.0
 P_TRUE_TARGET_CENTER = np.array([0.0, 200.0, 5.0]) # 采用质心模型
 
 # --- 2. 评估函数 (不变) ---
-# (calculate_total_shielding_time 函数与您提供的版本完全相同, 此处省略以保持简洁)
-# (您只需将您版本中的函数完整复制到这里即可)
 def calculate_total_shielding_time(strategy):
     flight_angle_deg, flight_speed, t_drop1, t_fuse1, t_drop2, t_fuse2, t_drop3, t_fuse3 = strategy
     if not (70 <= flight_speed <= 140): return 0.0
@@ -89,7 +87,7 @@ class GeneticAlgorithm:
         self.mutation_rate = mutation_rate
         self.crossover_rate = crossover_rate
         
-        # ✨【核心改造】重新定义变量边界
+        # 重新定义变量边界
         # 变量: [flight_angle, flight_speed, t_drop1, t_fuse1, Δt_drop2, t_fuse2, Δt_drop3, t_fuse3]
         self.bounds = [
             (170, 190),      # flight_angle_deg (聚焦Q2最优角度附近)
@@ -103,7 +101,7 @@ class GeneticAlgorithm:
         ]
     
     def create_individual(self):
-        # ✨【核心改造】创建个体时不再需要修复步骤
+        # 创建个体时不再需要修复步骤
         individual = [random.uniform(low, high) for low, high in self.bounds]
         return individual
     
@@ -111,7 +109,7 @@ class GeneticAlgorithm:
         return [self.create_individual() for _ in range(self.pop_size)]
     
     def evaluate_fitness(self, individual):
-        # ✨【核心改造】在评估前, 将“相对时序”解码为“绝对时序”
+        # 在评估前, 将“相对时序”解码为“绝对时序”
         decoded_strategy = individual.copy()
         t_drop1 = decoded_strategy[2]
         delta_t_drop2 = decoded_strategy[4]
@@ -146,7 +144,7 @@ class GeneticAlgorithm:
         crossover_point = random.randint(1, len(parent1) - 1)
         child1[crossover_point:], child2[crossover_point:] = parent2[crossover_point:], parent1[crossover_point:]
         
-        # ✨【核心改造】交叉后不再需要修复步骤
+        # 交叉后不再需要修复步骤
         return child1, child2
     
     def mutate(self, individual):
@@ -156,7 +154,7 @@ class GeneticAlgorithm:
                 low, high = self.bounds[i]
                 mutated[i] = random.uniform(low, high)
         
-        # ✨【核心改造】变异后不再需要修复步骤
+        # 变异后不再需要修复步骤
         return mutated
     
     def optimize(self):
@@ -214,7 +212,7 @@ if __name__ == "__main__":
     print(f"\n优化完成，耗时: {end_time - start_time:.2f}s")
     print(f"\n最优总有效遮蔽时间: {best_fitness:.4f}s")
 
-    # ✨【核心改造】解码最终结果用于展示
+    # 解码最终结果用于展示
     final_strategy_decoded = best_strategy_encoded.copy()
     final_strategy_decoded[4] = best_strategy_encoded[2] + best_strategy_encoded[4]
     final_strategy_decoded[6] = final_strategy_decoded[4] + best_strategy_encoded[6]

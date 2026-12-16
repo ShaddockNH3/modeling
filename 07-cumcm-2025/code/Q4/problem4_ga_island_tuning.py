@@ -7,7 +7,6 @@ import pandas as pd
 import random
 
 # --- 1. 初始化战场参数与核心评估函数 ---
-# (这部分与上个版本完全相同, 此处省略)
 G = 9.8
 P_M1_START = np.array([20000.0, 0.0, 2000.0])
 V_M1_SPEED = 300.0
@@ -23,7 +22,6 @@ T_SMOKE_DURATION = 20.0
 P_TRUE_TARGET_CENTER = np.array([0.0, 200.0, 5.0]) # 质心模型
 
 def calculate_time_centroid_q4(full_strategy):
-    # (评估函数也与上个版本完全相同, 此处省略)
     strats = [full_strategy[0:4], full_strategy[4:8], full_strategy[8:12]]
     uav_names = ["FY1", "FY2", "FY3"]
     dir_m1 = (P_FAKE_TARGET - P_M1_START) / np.linalg.norm(P_FAKE_TARGET - P_M1_START)
@@ -102,7 +100,7 @@ class IslandGA:
                 fitness_scores = []
                 for individual in self.populations[i]:
                     full_strategy = []
-                    # ✨【逻辑修正】确保正确的策略组合
+                    # 确保正确的策略组合
                     strat_map = {0:None, 1:None, 2:None}
                     strat_map[i] = individual
                     context_idx = 0
@@ -144,7 +142,6 @@ class IslandGA:
         return self.best_strategy_global, self.best_fitness_global
         
     def migrate(self):
-        # ... (移民逻辑与之前类似, 此处省略)
         num_to_migrate = int(self.pop_size * self.migration_rate)
         if num_to_migrate == 0: return
         
@@ -192,7 +189,7 @@ class IslandGA:
 if __name__ == "__main__":
     start_time_total = time.time()
     
-    # ✨【核心调参】✨
+    # 
     island_ga = IslandGA(
         pop_size=100,             # 增加每个岛屿的兵力
         generations=500,          # 延长战役总时间
@@ -205,7 +202,6 @@ if __name__ == "__main__":
     best_strategy, final_total_time = island_ga.optimize()
     end_time_total = time.time()
 
-    # (输出部分与之前版本相同, 此处省略)
     print("\n--- 优化过程摘要 ---")
     print(f"计算总耗时: {end_time_total - start_time_total:.2f} s")
     print("\n\n--- 问题四：最优协同策略详情 (岛屿模型极限调参) ---")

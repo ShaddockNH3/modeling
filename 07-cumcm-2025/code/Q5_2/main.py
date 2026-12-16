@@ -63,10 +63,7 @@ class HERAOrchestrator:
         summary = f"HERA Defense Plan\nTotal Weighted Score: {score:.4f}\nCoverage Details: {coverage}"
         
         with pd.ExcelWriter(filename) as writer:
-            # Write an empty df to a sheet to write the summary string
-            pd.DataFrame().to_excel(writer, sheet_name='Summary', index=False)
-            worksheet = writer.sheets['Summary']
-            worksheet.write_string(0, 0, summary)
+            pd.DataFrame({'Summary': [summary]}).to_excel(writer, sheet_name='Summary', index=False)
             df.to_excel(writer, sheet_name='Defense_Plan', index=False)
         
         print(f"\n strategy saved to {filename}")

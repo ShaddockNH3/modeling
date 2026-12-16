@@ -1,7 +1,7 @@
 import plotly.graph_objects as go
 import numpy as np
 
-# --- 1. 准备我们的魔法材料喵 (｡･ω･｡) ---
+# --- 1. 准备绘图数据 ---
 
 # 导弹的起点
 missile_starts = {
@@ -18,7 +18,7 @@ real_target_center_bottom = np.array([0, 200, 0])
 real_target_radius = 7
 real_target_height = 10
 
-# --- 2. 定义生成导弹轨迹的魔法函数 ♪ ---
+# --- 2. 定义导弹轨迹生成函数  ---
 def generate_trajectory(start_point, end_point, num_points=200):
     """生成一条由许多点组成的轨迹线"""
     x_coords = np.linspace(start_point[0], end_point[0], num_points)
@@ -63,7 +63,7 @@ def create_cylinder(center, radius, height, num_sides=50):
     return go.Mesh3d(x=x, y=y, z=z, i=i, j=j, k=k, color='#6495ED', opacity=0.7, name='真目标')
 
 
-# --- 4. 开始施展最终的绘图魔法！✨ ---
+# --- 4. 绘制三维热力图 --- ---
 fig = go.Figure()
 
 # 绘制三条导弹的轨迹热图
@@ -103,7 +103,7 @@ fig.update_layout(
         xanchor='center', yanchor='top',
         font=dict(size=24, color='black')
     ),
-    template='plotly_white', # ✨ 使用纯白模板！
+    template='plotly_white',  # 纯白模板
     scene=dict(
         xaxis_title='X 轴坐标 (m)',
         yaxis_title='Y 轴坐标 (m)',
@@ -111,7 +111,7 @@ fig.update_layout(
         xaxis=dict(gridcolor='lightgrey'),
         yaxis=dict(gridcolor='lightgrey'),
         zaxis=dict(gridcolor='lightgrey'),
-        # 调整视角，让画面更有冲击力
+        # 调整三维视角
         camera=dict(
             eye=dict(x=-1.5, y=1.8, z=0.8)
         ),
@@ -121,7 +121,7 @@ fig.update_layout(
     margin=dict(l=0, r=0, b=0, t=40)
 )
 
-# --- 6. "咔嚓"！保存我们的高清魔法作品！---
+# --- 6. 导出高清图片 ---
 fig.write_image("missile_heatmap_white.png", scale=3, width=1200, height=900)
-print("\n喵~ 纯白背景的导弹热图已成功生成并保存为 'missile_heatmap_white.png'！")
+print("已生成 missile_heatmap_white.png")
 

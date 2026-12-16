@@ -156,12 +156,16 @@ def generate_initial_population(size):
 
 # 适应度函数计算
 def fitness(individual):
+    """评价值 = 时间预算内可访问的城市数 - 总耗时归一化项。"""
     total_time = play_time[cities[individual[0]]]
+    count = 1
     for i in range(1, len(individual)):
-        total_time += travel_time[individual[i-1]][individual[i]] + play_time[cities[individual[i]]]
-    if total_time <= available_time:
-        return len(individual)
-    return 0
+        next_time = total_time + travel_time[individual[i-1]][individual[i]] + play_time[cities[individual[i]]]
+        if next_time > available_time:
+            break
+        total_time = next_time
+        count += 1
+    return count - total_time / (available_time * 100)
 
 # 选择
 def tournament_selection(population, scores, k=tournament_size):
@@ -211,5 +215,16 @@ def genetic_algorithm():
 
 # 计算最佳路线
 best_route_indices = genetic_algorithm()
+def feasible_prefix(individual):
+    total_time = play_time[cities[individual[0]]]
+    route = [individual[0]]
+    for i in range(1, len(individual)):
+        nt = total_time + travel_time[individual[i-1]][individual[i]] + play_time[cities[individual[i]]]
+        if nt > available_time:
+            break
+        total_time = nt
+        route.append(individual[i])
+    return route
+best_route_indices = feasible_prefix(best_route_indices)
 best_route_cities = [cities[i] for i in best_route_indices]
 print("最佳游玩路线: ", best_route_cities)

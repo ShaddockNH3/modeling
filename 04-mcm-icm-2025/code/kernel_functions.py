@@ -14,7 +14,7 @@ y = gaussian_kernel(x)
 
 # 绘制图形
 plt.figure(figsize=(8, 6))
-plt.plot(x, y, label='Gaussian Kernel ($\sigma=1$)')
+plt.plot(x, y, label=r'Gaussian Kernel ($\sigma=1$)')
 plt.title('Gaussian Kernel Function')
 plt.xlabel('x')
 plt.ylabel('K(x)')

@@ -6,7 +6,6 @@ import time
 from scipy.optimize import differential_evolution, minimize
 
 # --- 1. 初始化战场参数与核心评估函数 ---
-# (函数本身保持不变，请从之前的代码中完整复制)
 G = 9.8
 P_M1_START = np.array([20000.0, 0.0, 2000.0])
 V_M1_SPEED = 300.0
@@ -92,7 +91,7 @@ if __name__ == "__main__":
     def objective_func_ga(strategy):
         return -calculate_total_shielding_time(strategy)
         
-    # ✨【核心改造】调整进化策略和参数
+    # 调整进化策略和参数
     ga_result = differential_evolution(
         objective_func_ga, 
         bounds, 
@@ -118,7 +117,7 @@ if __name__ == "__main__":
 
     initial_guess = ga_best_strategy_encoded
     
-    # ✨【核心改造】启用Nelder-Mead的自适应模式
+    # 启用Nelder-Mead的自适应模式
     nm_result = minimize(
         objective_func_nm, 
         initial_guess, 

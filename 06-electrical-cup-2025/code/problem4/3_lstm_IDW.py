@@ -13,9 +13,9 @@ import time
 import traceback
 
 # --- 文件路径和重要的全局设定 ---
-DRIVE_BASE_PATH = '/content/drive/MyDrive/elect_cup_2025/' 
+DRIVE_BASE_PATH = os.path.dirname(os.path.abspath(__file__)) + os.sep 
 
-# 输入文件路径 (根据主人日志中的 problem4_all.xlsx 和 normalized_weather_idw.xlsx)
+# 输入文件路径 (根据数据文件 problem4_all.xlsx 和 normalized_weather_idw.xlsx)
 POWER_DATA_EXCEL_PATH = os.path.join(DRIVE_BASE_PATH, 'problem4_all.xlsx') 
 POWER_TRAIN_SHEET_INPUT = 'train'
 POWER_VAL_SHEET_INPUT = 'val' 
@@ -70,7 +70,7 @@ def clean_column_names_v3(df, prefix=""):
     return df_cleaned
 
 def load_and_prepare_data_v5(): # 函数名保持v5
-    print("喵~ v5版(修复Excel保存)：开始加载和准备数据...")
+    print("v5版(修复Excel保存)：开始加载和准备数据...")
     if not os.path.exists(POWER_DATA_EXCEL_PATH):
         raise FileNotFoundError(f"找不到功率数据文件 '{POWER_DATA_EXCEL_PATH}'！")
     if not os.path.exists(WEATHER_DATA_EXCEL_PATH):
@@ -105,7 +105,7 @@ def load_and_prepare_data_v5(): # 函数名保持v5
     hourly_features_final_names = [f"h_{str(col).split(' (')[0].replace(' ', '_').replace('/', '_per_').replace('.', '').replace('°', 'deg')}" for col in HOURLY_WEATHER_FEATURES_TO_USE]
     daily_features_final_names = [f"d_{str(col).split(' (')[0].replace(' ', '_').replace('/', '_per_').replace('.', '').replace('°', 'deg')}" for col in DAILY_WEATHER_FEATURES_TO_USE]
     
-    print("喵~ v5版(修复Excel保存)：正在合并天气数据到训练、验证、测试集...")
+    print("v5版(修复Excel保存)：正在合并天气数据到训练、验证、测试集...")
     results_final = []
     for df_power_current, name_dataset in [(df_train_power, "训练集"), (df_val_power, "验证集"), (df_test_power, "测试集")]:
         print(f"  正在处理: {name_dataset}")
@@ -125,7 +125,7 @@ def load_and_prepare_data_v5(): # 函数名保持v5
                                       left_index=True, right_index=True, direction='backward', 
                                       tolerance=pd.Timedelta(hours=2))
         else:
-            print(f"  喵呜警告 ({name_dataset})：小时天气特征列在小时天气数据中均未找到！")
+            print(f"  警告 ({name_dataset})：小时天气特征列在小时天气数据中均未找到！")
             for col_name in hourly_features_final_names:
                 if col_name not in df_merged.columns: df_merged[col_name] = np.nan # 添加空列
 
@@ -147,7 +147,7 @@ def load_and_prepare_data_v5(): # 函数名保持v5
             cols_to_drop_daily = [col for col in df_merged_reset.columns if '_daily_drop' in col]
             if cols_to_drop_daily: df_merged_reset.drop(columns=cols_to_drop_daily, inplace=True)
         else:
-            print(f"  喵呜警告 ({name_dataset})：每日天气特征列在每日天气数据中均未找到！")
+            print(f"  警告 ({name_dataset})：每日天气特征列在每日天气数据中均未找到！")
             for col_name in daily_features_final_names: # 添加空列
                 if col_name not in df_merged_reset.columns: df_merged_reset[col_name] = np.nan
         
@@ -182,7 +182,7 @@ def load_and_prepare_data_v5(): # 函数名保持v5
     for df_check in [df_train_final, df_val_final, df_test_final]:
         for col_final in final_feature_columns_for_lstm:
             if col_final not in df_check.columns:
-                print(f"喵呜～警告：特征列 '{col_final}' 在数据子集（{df_check.attrs.get('name', '未知')}）中缺失，将填充为0。") # 可以给df加个名字属性
+                print(f"警告：特征列 '{col_final}' 在数据子集（{df_check.attrs.get('name', '未知')}）中缺失，将填充为0。") # 可以给df加个名字属性
                 df_check[col_final] = 0 
     print(f"最终用于LSTM序列的特征列 ({len(final_feature_columns_for_lstm)}个): {final_feature_columns_for_lstm}")
     return df_train_final, df_val_final, df_test_final, final_feature_columns_for_lstm
@@ -190,9 +190,8 @@ def load_and_prepare_data_v5(): # 函数名保持v5
 # (create_sequences_nwp_v2, get_initial_history_nwp_v2, 
 #  perform_iterative_forecast_for_period_lstm_nwp_v2, 
 #  inverse_transform_predictions_v2 函数定义保持和之前v4版本一致)
-# ... (确保这些函数定义在这里，小猫娘不再重复粘贴以求简洁) ...
 def create_sequences_nwp_v2(df_with_features, target_col_name, feature_cols_for_sequence, n_timesteps):
-    print(f"喵~ v5版(修复Excel保存)：正在创建LSTM序列，回看: {n_timesteps}, 特征: {feature_cols_for_sequence}")
+    print(f"v5版(修复Excel保存)：正在创建LSTM序列，回看: {n_timesteps}, 特征: {feature_cols_for_sequence}")
     X, y = [], []
     missing_cols_in_df = [col for col in feature_cols_for_sequence if col not in df_with_features.columns]
     if missing_cols_in_df: raise KeyError(f"创建序列时，以下特征列在DataFrame中找不到: {missing_cols_in_df}")
@@ -230,7 +229,7 @@ def perform_iterative_forecast_for_period_lstm_nwp_v2(
     current_time_for_prediction = pd.Timestamp(period_start_time_for_nwp)
     N_ACTUAL_FEATURES = current_sequence_features.shape[1]
 
-    print(f"喵~ v5版(修复Excel保存)：开始为LSTM+NWP进行 {num_steps_to_forecast} 步迭代预测，从 {current_time_for_prediction} 开始...")
+    print(f"v5版(修复Excel保存)：开始为LSTM+NWP进行 {num_steps_to_forecast} 步迭代预测，从 {current_time_for_prediction} 开始...")
     for i in range(num_steps_to_forecast):
         model_input = current_sequence_features.reshape(1, N_TIMESTEPS, N_ACTUAL_FEATURES)
         predicted_norm_power_step = trained_lstm_model.predict(model_input, verbose=0)[0, 0]
@@ -245,12 +244,12 @@ def perform_iterative_forecast_for_period_lstm_nwp_v2(
                 future_features_for_step[power_col_idx_in_features_list] = predicted_norm_power_step
                 new_last_step_features = future_features_for_step
             except KeyError: 
-                print(f"喵呜！警告！在测试数据中找不到时间点 {next_actual_timestamp_for_features} 的外部特征，将使用上一步的非功率特征进行填充。")
+                print(f"警告！在测试数据中找不到时间点 {next_actual_timestamp_for_features} 的外部特征，将使用上一步的非功率特征进行填充。")
                 new_last_step_features = current_sequence_features[-1, :].copy()
                 new_last_step_features[power_col_idx_in_features_list] = predicted_norm_power_step
             current_sequence_features = np.vstack((next_sequence_start_features, new_last_step_features.reshape(1, N_ACTUAL_FEATURES)))
             current_time_for_prediction = next_actual_timestamp_for_features
-        if (i + 1) % 96 == 0: print(f"  喵~ LSTM+NWP已完成第 {(i + 1) // 96} 天的预测...")
+        if (i + 1) % 96 == 0: print(f"  LSTM+NWP已完成第 {(i + 1) // 96} 天的预测...")
     print(f"LSTM+NWP周期预测完成！")
     return predictions_normalized
 
@@ -258,7 +257,7 @@ def inverse_transform_predictions_v2(predictions_norm_list, fitted_target_scaler
     if not predictions_norm_list: return []
     predictions_2d = np.array(predictions_norm_list).reshape(-1, 1)
     if not hasattr(fitted_target_scaler, 'data_min_'):
-        raise ValueError("喵呜！用于逆转换的Scaler还没有被拟合过！")
+        raise ValueError("错误：用于逆转换的Scaler还没有被拟合过！")
     predictions_actual_scale_2d = fitted_target_scaler.inverse_transform(predictions_2d)
     return predictions_actual_scale_2d.flatten().tolist()
 
@@ -272,7 +271,7 @@ def main_lstm_nwp_v5(): # 版本号更新
         power_normalized_idx = final_feature_columns_for_lstm.index('power_normalized')
         N_FEATURES_ACTUAL = len(final_feature_columns_for_lstm)
 
-        print(f"\n喵~ v5版(修复Excel保存)：正在创建LSTM的训练和验证序列 (时间步长 N_TIMESTEPS={N_TIMESTEPS})...")
+        print(f"\nv5版(修复Excel保存)：正在创建LSTM的训练和验证序列 (时间步长 N_TIMESTEPS={N_TIMESTEPS})...")
         X_train_lstm, y_train_lstm = create_sequences_nwp_v2(df_train_final.fillna(0), 
                                                           target_col_name='power_normalized',
                                                           feature_cols_for_sequence=final_feature_columns_for_lstm,
@@ -283,12 +282,12 @@ def main_lstm_nwp_v5(): # 版本号更新
                                                         n_timesteps=N_TIMESTEPS)
 
         if X_train_lstm.shape[0] == 0 or X_val_lstm.shape[0] == 0 :
-            print("喵呜！LSTM训练或验证数据序列创建失败。程序中止。")
+            print("错误：LSTM训练或验证数据序列创建失败。程序中止。")
             return
         print(f"LSTM训练数据形状: X: {X_train_lstm.shape}, y: {y_train_lstm.shape}")
         print(f"LSTM验证数据形状: X: {X_val_lstm.shape}, y: {y_val_lstm.shape}")
 
-        print("\n喵~ v5版(修复Excel保存)：开始构建和训练LSTM模型...")
+        print("\nv5版(修复Excel保存)：开始构建和训练LSTM模型...")
         lstm_model = Sequential([
             Input(shape=(N_TIMESTEPS, N_FEATURES_ACTUAL)),
             LSTM(LSTM_UNITS, activation='tanh', return_sequences=True),
@@ -319,7 +318,7 @@ def main_lstm_nwp_v5(): # 版本号更新
 
         df_train_power_for_scaler = pd.read_excel(POWER_DATA_EXCEL_PATH, sheet_name=POWER_TRAIN_SHEET_INPUT)
         if 'power_cleaned' not in df_train_power_for_scaler.columns:
-            raise KeyError("喵呜！用于Scaler的原始训练功率数据中找不到 'power_cleaned' 列！")
+            raise KeyError("错误：用于Scaler的原始训练功率数据中找不到 'power_cleaned' 列！")
         
         target_scaler = MinMaxScaler(feature_range=(0, 1))
         target_scaler.fit(df_train_power_for_scaler[['power_cleaned']].dropna())
@@ -333,7 +332,7 @@ def main_lstm_nwp_v5(): # 版本号更新
 
         df_test_sorted = df_test_predictions_lstm.sort_index()
         if not isinstance(df_test_sorted.index, pd.DatetimeIndex):
-            print("喵呜！警告：df_test_sorted的索引在预测前不是DatetimeIndex，尝试再次转换...")
+            print("警告：df_test_sorted的索引在预测前不是DatetimeIndex，尝试再次转换...")
             if 'date' in df_test_sorted.columns: 
                 df_test_sorted['date'] = pd.to_datetime(df_test_sorted['date'])
                 df_test_sorted = df_test_sorted.set_index('date').sort_index()
@@ -342,13 +341,13 @@ def main_lstm_nwp_v5(): # 版本号更新
                 df_test_sorted['date'] = pd.to_datetime(df_test_sorted['date'])
                 df_test_sorted = df_test_sorted.set_index('date').sort_index()
             else: 
-                 raise TypeError("喵呜！测试集索引在识别周期前不是日期时间类型，且找不到'date'列或索引名不对！")
+                 raise TypeError("错误：测试集索引在识别周期前不是日期时间类型，且找不到'date'列或索引名不对！")
         
         time_diffs = df_test_sorted.index.to_series().diff() 
         is_new_period_start_mask = time_diffs.isnull() | (time_diffs > pd.Timedelta(minutes=15))
         period_starts_indices = df_test_sorted.index[is_new_period_start_mask]
         
-        print(f"\n喵~ v5版(修复Excel保存)：在测试集中识别到 {len(period_starts_indices)} 个预测周期的开始点。")
+        print(f"\nv5版(修复Excel保存)：在测试集中识别到 {len(period_starts_indices)} 个预测周期的开始点。")
         if not period_starts_indices.empty: print(period_starts_indices)
 
         num_steps_per_period = 7 * 24 * 4
@@ -368,7 +367,7 @@ def main_lstm_nwp_v5(): # 版本号更新
             
             df_test_current_period_lookup = df_test_sorted[df_test_sorted.index >= start_dt_of_period]
             if df_test_current_period_lookup.empty:
-                 print(f"喵呜！测试集中找不到 {start_dt_of_period} 之后的数据。跳过此周期。")
+                 print(f"错误：测试集中找不到 {start_dt_of_period} 之后的数据。跳过此周期。")
                  continue
 
             normalized_preds_for_period = perform_iterative_forecast_for_period_lstm_nwp_v2(
@@ -384,10 +383,10 @@ def main_lstm_nwp_v5(): # 版本号更新
             target_ts_len = len(target_timestamps_in_test_period)
 
             if actual_pred_len == 0 and target_ts_len > 0 :
-                print(f"  喵呜！周期 {start_dt_of_period} 没有生成预测值，但期望有 {target_ts_len} 个。")
+                print(f"  错误：周期 {start_dt_of_period} 没有生成预测值，但期望有 {target_ts_len} 个。")
                 continue
             if actual_pred_len == 0 and target_ts_len == 0:
-                print(f"  喵~ 周期 {start_dt_of_period} 目标时段为空，跳过填充。")
+                print(f"  周期 {start_dt_of_period} 目标时段为空，跳过填充。")
                 continue
 
             if actual_pred_len > target_ts_len:
@@ -403,22 +402,22 @@ def main_lstm_nwp_v5(): # 版本号更新
                 df_test_predictions_lstm.loc[target_timestamps_in_test_period, 'predicted_power_actual_lstm_nwp'] = actual_scale_preds_for_period
                 print(f"  LSTM+NWP周期 {start_dt_of_period} 的预测已填充。")
             else:
-                 print(f"  喵呜！周期 {start_dt_of_period} 预测结果为空或在测试集中找不到对应的目标时间戳来填充预测。")
+                 print(f"  错误：周期 {start_dt_of_period} 预测结果为空或在测试集中找不到对应的目标时间戳来填充预测。")
 
-        print(f"\n喵~ v5版(修复Excel保存)：正在将预测结果保存到Excel文件: '{OUTPUT_EXCEL_PATH}'...")
+        print(f"\nv5版(修复Excel保存)：正在将预测结果保存到Excel文件: '{OUTPUT_EXCEL_PATH}'...")
         with pd.ExcelWriter(OUTPUT_EXCEL_PATH) as writer:
             df_train_final.reset_index().to_excel(writer, sheet_name=OUTPUT_TRAIN_SHEET_NAME, index=False)
-            df_val_final.reset_index().to_excel(writer, sheet_name=OUTPUT_VAL_SHEET_NAME, index=False) # 喵！保存验证集数据
+            df_val_final.reset_index().to_excel(writer, sheet_name=OUTPUT_VAL_SHEET_NAME, index=False) # 保存验证集数据
             df_test_predictions_lstm.reset_index().to_excel(writer, sheet_name=OUTPUT_TEST_SHEET_NAME, index=False)
-        print(f"LSTM+NWP预测结果已成功保存！主人快去看看 '{OUTPUT_EXCEL_PATH}' 吧！")
+        print(f"LSTM+NWP预测结果已成功保存！请查看输出文件 '{OUTPUT_EXCEL_PATH}' 。")
 
     except FileNotFoundError as e:
-        print(f"喵呜！LSTM+NWP(v5)流程：找不到Excel文件 '{e.filename}'。")
+        print(f"错误：LSTM+NWP(v5)流程：找不到Excel文件 '{e.filename}'。")
     except KeyError as e:
-         print(f"喵呜！LSTM+NWP(v5)流程：DataFrame中缺少列 '{e}'。")
+         print(f"错误：LSTM+NWP(v5)流程：DataFrame中缺少列 '{e}'。")
          traceback.print_exc()
     except Exception as e:
-        print(f"喵呜！LSTM+NWP(v5)流程：发生意料之外的错误：{e}")
+        print(f"错误：LSTM+NWP(v5)流程：发生意料之外的错误：{e}")
         traceback.print_exc()
 
 if __name__ == "__main__":

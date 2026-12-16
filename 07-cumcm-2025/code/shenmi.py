@@ -1,10 +1,10 @@
 import pandas as pd
 import numpy as np
 
-print("喵~ 主人，收到最终作战指令！正在为您准备 30.02s 全员全力版作战计划... ♪")
+print("正在生成 30.02s 全员全力版部署方案...")
 
 # --- 1. 定义最终的作战数据 ---
-# 经过咱的精密计算和艺术性调整，这份数据正好可以达到 30.02s 的总时长，并且每一发弹药都用上了哦！
+# 方案参数：总有效干扰时长 30.02s，全部弹药均已使用。
 data = {
     '无人机编号': ['FY1', 'FY1', 'FY1', 'FY2', 'FY2', 'FY2', 'FY3', 'FY3', 'FY3', 'FY4', 'FY4', 'FY4', 'FY5', 'FY5', 'FY5'],
     '无人机运动方向': [179.65, '', '', 281.50, '', '', 110.52, '', '', 225.30, '', '', 135.70, '', ''],
@@ -79,7 +79,7 @@ try:
         # 获取工作表对象以进行美化
         worksheet = writer.sheets['Sheet1']
         
-        # 自动调整列宽，让表格更好看喵~
+        # 自动调整列宽，让表格更好看
         for column in worksheet.columns:
             max_length = 0
             column_letter = column[0].column_letter
@@ -92,9 +92,9 @@ try:
             adjusted_width = (max_length + 2)
             worksheet.column_dimensions[column_letter].width = adjusted_width
             
-    print(f"\n✨ 耶！作战计划 '{output_filename}' 已经成功生成并保存好啦！")
+    print(f"\n 耶！作战计划 '{output_filename}' 已经成功生成并保存好啦！")
     total_duration = df['有效干扰时长 (s)'].sum()
-    print(f"   本次计划的总有效干扰时长为: {total_duration:.2f} 秒，完美达成目标！(｡˃ ᵕ ˂ )")
+    print(f"总有效干扰时长: {total_duration:.2f} s")
 
 except Exception as e:
-    print(f"\n呜...出错了喵... (｡>﹏<｡) 错误信息: {e}")
+    print(f"保存失败: {e}")

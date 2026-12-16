@@ -138,7 +138,7 @@ alpha = 1  # 信息素的重要程度
 beta = 1  # 距离的惩罚（这里简化为1，实际可以根据需要调整）
 
 # 初始化信息素矩阵
-pheromone_matrix = {(city1, city2): 1.0 for city1 in cities for city2 in cities if city1 != city2}
+pheromone_matrix = {(c1['name'], c2['name']): 1.0 for c1 in cities for c2 in cities if c1['name'] != c2['name']}
 
 def choose_next_city(current_city, remaining_cities, pheromone_matrix):
     # 根据信息素和票价选择下一个城市
@@ -149,7 +149,7 @@ def choose_next_city(current_city, remaining_cities, pheromone_matrix):
         probabilities.append((city, prob))
     
     # 根据概率选择城市
-    return random.choices([a[0] for a in probabilities], [a[1] for a in probabilities], weights=None)[0]
+    return random.choices([a[0] for a in probabilities], weights=[a[1] for a in probabilities])[0]
 
 def calculate_total_cost(path, cities):
     # 计算总花费（这里只考虑门票和高铁票价）
@@ -162,12 +162,14 @@ def update_pheromone(pheromone_matrix, best_cost, decay):
     # 更新信息素矩阵
     for city1 in cities:
         for city2 in cities:
-            if city1 != city2:
-                pheromone_matrix[(city1['name'], city2['name'])] *= decay
-                if (city1['name'], city2['name']) in best_path_edges:
-                    pheromone_matrix[(city1['name'], city2['name'])] += 1 / best_cost
+            if city1['name'] != city2['name']:
+                edge = (city1['name'], city2['name'])
+                pheromone_matrix[edge] *= decay
+                if best_path_edges and edge in best_path_edges:
+                    pheromone_matrix[edge] += 1 / best_cost
 
 # 蚁群算法主循环
+best_path_edges = None
 best_path = None
 best_cost = float('inf')
 for _ in range(num_iterations):

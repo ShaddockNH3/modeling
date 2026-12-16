@@ -20,7 +20,7 @@ REFERENCE_POINT_IDS = list(range(2, 10))
 SHEET_NAMES = ['1h', '1d']
 COLUMN_TO_IGNORE = 'weather_code (wmo code)'
 
-# XGBoost模型参数 (主人可以根据需要进行调优)
+# XGBoost模型参数 (可根据需要进行调优)
 XGB_PARAMS = {
     'objective': 'reg:squarederror', # 回归任务，目标是最小化平方误差
     'n_estimators': 100,             # 树的数量 (迭代次数)
@@ -43,7 +43,7 @@ def train_and_predict_variable_with_xgboost(variable_name, all_dfs_current_sheet
     dfs_reference = all_dfs_current_sheet[1:]
 
     if variable_name not in df_target.columns:
-        print(f"      喵呜警告：目标变量 '{variable_name}' 在数据文件1中不存在，跳过。")
+        print(f"      警告：目标变量 '{variable_name}' 在数据文件1中不存在，跳过。")
         return pd.Series(np.nan, index=df_target.index, name=variable_name) # 返回全NaN序列
 
     y_series = df_target[variable_name].copy()
@@ -57,13 +57,13 @@ def train_and_predict_variable_with_xgboost(variable_name, all_dfs_current_sheet
         if ref_df is not None and not ref_df.empty and variable_name in ref_df.columns:
             feature_df_list.append(ref_df[variable_name].rename(feature_col_name))
         else:
-            print(f"      喵呜提示：参考数据源 {source_id} 缺少变量 '{variable_name}' 或数据为空，将创建NaN列。")
+            print(f"      呜提示：参考数据源 {source_id} 缺少变量 '{variable_name}' 或数据为空，将创建NaN列。")
             # 创建与y_series索引对齐的NaN序列，以便后续imputer能正确处理所有时间点
             nan_series = pd.Series(np.nan, index=y_series.index, name=feature_col_name)
             feature_df_list.append(nan_series)
             
     if not feature_df_list:
-        print(f"      喵呜警告：变量 '{variable_name}' 在所有参考数据源中均未找到特征，返回原始目标值。")
+        print(f"      警告：变量 '{variable_name}' 在所有参考数据源中均未找到特征，返回原始目标值。")
         return y_series # 或者返回NaN Series
 
     X_df_raw = pd.concat(feature_df_list, axis=1)
@@ -82,7 +82,7 @@ def train_and_predict_variable_with_xgboost(variable_name, all_dfs_current_sheet
     imputer = SimpleImputer(strategy='mean')
     
     if X_train_for_fit.empty or y_train.empty or X_train_for_fit.isnull().all().all(): # 如果全是NaN或者没数据
-        print(f"      喵呜警告：变量 '{variable_name}' 清理NaN后没有有效数据进行训练，将返回原始目标值（如果可用）或NaN。")
+        print(f"      警告：变量 '{variable_name}' 清理NaN后没有有效数据进行训练，将返回原始目标值（如果可用）或NaN。")
         return pd.Series(np.nan, index=df_target.index, name=variable_name)
     
     # 在可能包含NaN的训练特征上拟合imputer
@@ -100,7 +100,7 @@ def train_and_predict_variable_with_xgboost(variable_name, all_dfs_current_sheet
         xgb_model.fit(X_train_imputed_fit, y_train)
         print(f"      变量 '{variable_name}' XGBoost模型训练完成。")
     except Exception as e_fit:
-        print(f"      喵呜！变量 '{variable_name}' XGBoost模型训练失败: {e_fit}。将返回NaN。")
+        print(f"      错误：变量 '{variable_name}' XGBoost模型训练失败: {e_fit}。将返回NaN。")
         return pd.Series(np.nan, index=df_target.index, name=variable_name)
 
     # 使用训练好的模型对整个时间段的X_df_raw (填充后) 进行预测
@@ -118,7 +118,7 @@ def process_all_weather_files_with_xgboost(): # 函数名体现XGBoost
     读取所有9个天气文件，对每个时间点和每个数值变量执行XGBoost回归，
     生成代表光伏电站位置（数据1的位置）的融合天气数据。
     """
-    print("喵~ 开始施展XGBoost天气融合魔法！")
+    print("开始 XGBoost 天气数据融合。")
     
     fused_data_sheets = {} 
 
@@ -170,7 +170,7 @@ def process_all_weather_files_with_xgboost(): # 函数名体现XGBoost
             df_to_add = all_data_by_sheet_and_id[sheet_name].get(ref_id)
             if df_to_add is None or df_to_add.empty:
                 # 创建一个与目标索引对齐的空DataFrame，列名稍后处理
-                print(f"喵呜提示：参考数据 {ref_id} 的工作表 '{sheet_name}' 为空或缺失，将用NaN填充。")
+                print(f"呜提示：参考数据 {ref_id} 的工作表 '{sheet_name}' 为空或缺失，将用NaN填充。")
                 # 为了保持结构，可以先创建一个全NaN的DataFrame，列名在train_and_predict中动态生成
                 current_sheet_dfs_ordered.append(pd.DataFrame(index=base_index)) 
             else:
@@ -210,20 +210,20 @@ def process_all_weather_files_with_xgboost(): # 函数名体现XGBoost
         print(f"  工作表 '{sheet_name}' (XGBoost) 处理完成！")
 
     if fused_data_sheets:
-        print(f"\n喵~ 正在将所有XGBoost融合后的天气数据保存到: {OUTPUT_XGB_EXCEL_PATH}")
+        print(f"\n正在将所有XGBoost融合后的天气数据保存到: {OUTPUT_XGB_EXCEL_PATH}")
         with pd.ExcelWriter(OUTPUT_XGB_EXCEL_PATH) as writer:
             for sheet_name_out, df_out in fused_data_sheets.items():
                 df_out.reset_index().to_excel(writer, sheet_name=sheet_name_out, index=False)
         print("所有XGBoost融合的天气数据已成功保存！")
     else:
-        print("喵呜~ 没有任何工作表被成功处理和融合（XGBoost方法），未生成输出文件。")
+        print("没有任何工作表被成功处理和融合（XGBoost方法），未生成输出文件。")
 
 if __name__ == "__main__":
     if not os.path.isdir(BASE_WEATHER_DATA_FOLDER):
-        print(f"喵呜！错误！找不到天气数据文件夹: '{BASE_WEATHER_DATA_FOLDER}'")
+        print(f"错误：错误！找不到天气数据文件夹: '{BASE_WEATHER_DATA_FOLDER}'")
     else:
         try:
             process_all_weather_files_with_xgboost()
         except Exception as e_main:
-            print(f"喵呜！主程序发生严重错误：{e_main}")
+            print(f"错误：主程序发生严重错误：{e_main}")
             traceback.print_exc()

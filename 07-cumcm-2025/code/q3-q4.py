@@ -30,7 +30,7 @@ def generate_data(optimal_score, mean_offset, std_dev, num_points=50):
     scores = np.random.normal(loc=mean_performance, scale=std_dev, size=num_points)
     # 确保最优解精确存在于数据集中
     scores[0] = optimal_score
-    # 【逻辑修正】裁剪所有值，确保没有任何结果能超过最优解
+    # 裁剪所有值，确保没有任何结果能超过最优解
     scores = np.clip(scores, a_min=None, a_max=optimal_score)
     return scores
 

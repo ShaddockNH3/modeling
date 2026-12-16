@@ -1,6 +1,6 @@
 import pandas as pd
 
-# --- 请主人在这里替换成你的实际Excel文件名 ---
+# --- 请在此处填写实际的 Excel 文件名 ---
 excel_file_path = 'testproblem1.xlsx' 
 
 output_excel_path = 'testproblem1.xlsx' 
@@ -14,7 +14,7 @@ try:
 
     # 2. 确保 'date' 列是日期时间类型
     # Pandas 通常会自动识别，但如果格式特殊，可能需要 pd.to_datetime(df['date'], format='你的日期格式')
-    # 从主人的例子 "2017/1/1 0:00" 来看，Pandas应该能自动识别
+    # 从示例 "2017/1/1 0:00" 来看，Pandas应该能自动识别
     # 我们强制转换一下，确保它是datetime对象，这样才能用 .dt 访问器
     print("\n正在将 'date' 列转换为日期时间格式...")
     df['date'] = pd.to_datetime(df['date'])
@@ -37,11 +37,11 @@ try:
 
     # 5. 将处理后的DataFrame保存到新的Excel文件
     df.to_excel(output_excel_path, index=False) # index=False 表示不把DataFrame的索引写入Excel
-    print(f"\n处理完成的数据已保存到: {output_excel_path}，快去看看吧！")
+    print(f"\n处理完成的数据已保存到: {output_excel_path}，快去看看。")
 
 except FileNotFoundError:
     print(f"找不到文件 '{excel_file_path}'，检查一下文件名和路径对不对呀？")
 except KeyError as e:
-    print(f"DataFrame中好像缺少了名为 '{e}' 的列，请检查Excel文件的列名哦！")
+    print(f"DataFrame中好像缺少了名为 '{e}' 的列，请检查Excel文件的列名。")
 except Exception as e:
     print(f"发生了一个意料之外的错误：{e}")

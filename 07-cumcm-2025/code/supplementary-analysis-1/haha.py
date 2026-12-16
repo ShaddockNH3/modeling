@@ -2,19 +2,18 @@ import pandas as pd
 import plotly.graph_objects as go
 import numpy as np
 
-# --- 1. 读取并准备数据喵 (｡･ω･｡) ---
-# 小猫咪会先帮你把数据从Excel表格里读出来哦
-try:
-    df = pd.read_excel("result3.xlsx")
-except FileNotFoundError:
-    print("喵呜~ 主人，小猫咪没有找到 'result3.xlsx' 文件哦，请确保它和代码在同一个地方呀！")
-    exit()
+# --- 1. 读取结果数据（优先当前目录，其次仓库 results/） ---
+import os
+candidates = ["result3.xlsx", os.path.join(os.path.dirname(__file__), "../../results/shenmi_result3.xlsx")]
+data_path = next((p for p in candidates if os.path.exists(p)), None)
+if data_path is None:
+    raise FileNotFoundError("未找到 result3.xlsx，请先运行 shenmi.py 或从 results/ 目录复制")
+df = pd.read_excel(data_path)
 
-# 数据清洗，把没有成功引爆的无效记录去掉
+# 数据清洗：去掉未成功引爆的无效记录
 df.dropna(subset=['烟幕干扰弹起爆点的x坐标 (m)', '有效干扰时长 (s)'], inplace=True)
 
-# --- 2. 创造一个“效能评级”来体现相对关系 ♪ ---
-# 我们不直接用秒数，而是把它变成好看的评级，这样更符合主人的要求
+# --- 2. 按有效干扰时长划分效能评级 ---
 def assign_effectiveness_level(duration):
     if duration <= 0:
         return '行动失效'
@@ -27,7 +26,7 @@ def assign_effectiveness_level(duration):
 
 df['效能评级'] = df['有效干扰时长 (s)'].apply(assign_effectiveness_level)
 
-# --- 3. 开始施展最关键的绘图魔法！(´▽｀) ---
+# --- 3. 绘制三维效能热力图 ---
 # 创建一个3D散点图对象，这就是我们的“星空”画布
 fig = go.Figure(data=[go.Scatter3d(
     x=df['烟幕干扰弹起爆点的x坐标 (m)'],
@@ -36,8 +35,8 @@ fig = go.Figure(data=[go.Scatter3d(
     mode='markers',  # 我们只画点点，像星星一样
     marker=dict(
         size=df['有效干扰时长 (s)'] * 2 + 4,  # 用干扰时长来决定点的大小，效果越好点越大
-        color=df['有效干扰时长 (s)'],      # 用干扰时长来决定颜色，这就是热图的核心！
-        colorscale='plasma',              # 'plasma' 是一种非常漂亮的紫->黄颜色方案，科技感十足！
+        color=df['有效干扰时长 (s)'],      # 颜色映射有效干扰时长
+        colorscale='plasma',              
         colorbar=dict(
             title='干扰效能 (相对)',      # 颜色条的标题
             tickvals=[0, 2, 4, 6],       # 在颜色条上只显示几个刻度
@@ -55,8 +54,8 @@ fig = go.Figure(data=[go.Scatter3d(
     )
 )])
 
-# --- 4. 对图表进行极致的“科研风”美化！✨ ---
-# 这是让图表变得超级精美的最后一步！
+# --- 4. 对图表进行极致的“科研风”美化！ ---
+# 
 fig.update_layout(
     title=dict(
         text='<b>无人机群烟幕投放效能空间分布热图</b>',
@@ -95,15 +94,15 @@ fig.update_layout(
             eye=dict(x=1.5, y=1.5, z=1.0) # 调整摄像机的初始位置，让视角更好看
         )
     ),
-    # 使用深色主题，科技感瞬间拉满！
+    # 使用深色主题
     template='plotly_dark',
     margin=dict(l=0, r=0, b=0, t=40) # 调整边界，让图表占满整个空间
 )
 
-# --- 5. 【核心修改】保存我们的魔法作品为静态图片！---
+# --- 5. 保存静态图像---
 # 我们不再使用 fig.show() 来打开网页了
 # 而是使用 fig.write_image() 直接保存成高清PNG图片
-# scale=3 参数可以让图片分辨率更高，更清晰哦！
+# scale=3 参数可以让图片分辨率更高，更清晰。
 fig.write_image("effectiveness_heatmap.png", scale=3)
 
-print("\n喵~ 静态图表已成功生成并保存为 'effectiveness_heatmap.png'，快去看看吧！")
+print("\n静态图表已成功生成并保存为 'effectiveness_heatmap.png'，快去看看。")

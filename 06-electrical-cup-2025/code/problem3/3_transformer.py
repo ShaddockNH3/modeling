@@ -13,7 +13,7 @@ import time
 import traceback
 
 # --- 文件路径和重要的全局设定 ---
-DRIVE_BASE_PATH = '/content/drive/MyDrive/elect_cup_2025/' 
+DRIVE_BASE_PATH = os.path.dirname(os.path.abspath(__file__)) + os.sep 
 
 POWER_DATA_EXCEL_PATH = os.path.join(DRIVE_BASE_PATH, 'problem3_all.xlsx')
 POWER_TRAIN_SHEET_INPUT = 'train'
@@ -67,15 +67,14 @@ def clean_column_names_tf(df, prefix=""): # 使用新名避免与旧脚本函数
     return df_cleaned
 
 def load_and_prepare_data_tf(): # 使用新名
-    print("喵~ Transformer流程：开始加载和准备数据...")
+    print("Transformer流程：开始加载和准备数据...")
     # (此函数逻辑与之前的 load_and_prepare_data_v5 基本一致，确保返回三个DataFrame和特征列表)
-    # ... (省略详细代码，假设它正确加载、合并、创建时间特征，并返回 df_train, df_val, df_test, feature_list)
     # 确保函数名为 load_and_prepare_data_tf 并在主函数中调用
     # 粘贴之前的 load_and_prepare_data_v5 并重命名为 load_and_prepare_data_tf
     # 注意：HOURLY_WEATHER_FEATURES_TO_USE 和 DAILY_WEATHER_FEATURES_TO_USE 定义在全局
     # clean_column_names_v3 也需要重命名或确保可用
 
-    print("喵~ Transformer流程：开始加载和准备数据...")
+    print("Transformer流程：开始加载和准备数据...")
     if not os.path.exists(POWER_DATA_EXCEL_PATH):
         raise FileNotFoundError(f"找不到功率数据文件 '{POWER_DATA_EXCEL_PATH}'！")
     if not os.path.exists(WEATHER_DATA_EXCEL_PATH):
@@ -172,7 +171,7 @@ def load_and_prepare_data_tf(): # 使用新名
 
 def create_sequences_tf(df_with_features, target_col_name, feature_cols_for_sequence, n_timesteps): # 使用新名
     # (与之前的 create_sequences_nwp_v2 逻辑一致)
-    print(f"喵~ Transformer流程：正在创建序列，回看: {n_timesteps}, 特征: {feature_cols_for_sequence}")
+    print(f"Transformer流程：正在创建序列，回看: {n_timesteps}, 特征: {feature_cols_for_sequence}")
     X, y = [], []
     missing_cols_in_df = [col for col in feature_cols_for_sequence if col not in df_with_features.columns]
     if missing_cols_in_df: raise KeyError(f"创建序列时，以下特征列在DataFrame中找不到: {missing_cols_in_df}")
@@ -212,7 +211,7 @@ def perform_iterative_forecast_for_period_tf( # 使用新名
     current_time_for_prediction = pd.Timestamp(period_start_time_for_nwp)
     N_ACTUAL_FEATURES_TF = current_sequence_features.shape[1]
 
-    print(f"喵~ Transformer流程：开始为进行 {num_steps_to_forecast} 步迭代预测，从 {current_time_for_prediction} 开始...")
+    print(f"Transformer流程：开始为进行 {num_steps_to_forecast} 步迭代预测，从 {current_time_for_prediction} 开始...")
     for i in range(num_steps_to_forecast):
         model_input = current_sequence_features.reshape(1, N_TIMESTEPS, N_ACTUAL_FEATURES_TF)
         predicted_norm_power_step = trained_tf_model.predict(model_input, verbose=0)[0, 0]
@@ -231,7 +230,7 @@ def perform_iterative_forecast_for_period_tf( # 使用新名
                 new_last_step_features[power_col_idx_in_features_list] = predicted_norm_power_step
             current_sequence_features = np.vstack((next_sequence_start_features, new_last_step_features.reshape(1, N_ACTUAL_FEATURES_TF)))
             current_time_for_prediction = next_actual_timestamp_for_features
-        if (i + 1) % 96 == 0: print(f"  喵~ Transformer已完成第 {(i + 1) // 96} 天的预测...")
+        if (i + 1) % 96 == 0: print(f"  Transformer已完成第 {(i + 1) // 96} 天的预测...")
     print(f"Transformer周期预测完成！")
     return predictions_normalized
 
@@ -240,7 +239,7 @@ def inverse_transform_predictions_tf(predictions_norm_list, fitted_target_scaler
     if not predictions_norm_list: return []
     predictions_2d = np.array(predictions_norm_list).reshape(-1, 1)
     if not hasattr(fitted_target_scaler, 'data_min_'):
-        raise ValueError("喵呜！用于逆转换的Scaler还没有被拟合过！")
+        raise ValueError("错误：用于逆转换的Scaler还没有被拟合过！")
     predictions_actual_scale_2d = fitted_target_scaler.inverse_transform(predictions_2d)
     return predictions_actual_scale_2d.flatten().tolist()
 
@@ -345,7 +344,7 @@ def main_transformer_nwp(): # 版本号更新
         power_normalized_idx = final_feature_columns_for_tf.index('power_normalized')
         N_FEATURES_ACTUAL = len(final_feature_columns_for_tf)
 
-        print(f"\n喵~ Transformer流程：正在创建训练和验证序列 (时间步长 N_TIMESTEPS={N_TIMESTEPS})...")
+        print(f"\nTransformer流程：正在创建训练和验证序列 (时间步长 N_TIMESTEPS={N_TIMESTEPS})...")
         X_train_tf, y_train_tf = create_sequences_tf(df_train_final.fillna(0), 
                                                           target_col_name='power_normalized',
                                                           feature_cols_for_sequence=final_feature_columns_for_tf,
@@ -356,12 +355,12 @@ def main_transformer_nwp(): # 版本号更新
                                                         n_timesteps=N_TIMESTEPS)
 
         if X_train_tf.shape[0] == 0 or X_val_tf.shape[0] == 0 :
-            print("喵呜！Transformer训练或验证数据序列创建失败。程序中止。")
+            print("错误：Transformer训练或验证数据序列创建失败。程序中止。")
             return
         print(f"Transformer训练数据形状: X: {X_train_tf.shape}, y: {y_train_tf.shape}")
         print(f"Transformer验证数据形状: X: {X_val_tf.shape}, y: {y_val_tf.shape}")
 
-        print("\n喵~ Transformer流程：开始构建和训练Transformer模型...")
+        print("\nTransformer流程：开始构建和训练Transformer模型...")
         transformer_model = build_transformer_model(
             input_shape_timesteps=N_TIMESTEPS, 
             input_shape_features=N_FEATURES_ACTUAL,
@@ -395,7 +394,7 @@ def main_transformer_nwp(): # 版本号更新
 
         df_train_power_for_scaler = pd.read_excel(POWER_DATA_EXCEL_PATH, sheet_name=POWER_TRAIN_SHEET_INPUT)
         if 'power_cleaned' not in df_train_power_for_scaler.columns:
-            raise KeyError("喵呜！用于Scaler的原始训练功率数据中找不到 'power_cleaned' 列！")
+            raise KeyError("错误：用于Scaler的原始训练功率数据中找不到 'power_cleaned' 列！")
         
         target_scaler = MinMaxScaler(feature_range=(0, 1))
         target_scaler.fit(df_train_power_for_scaler[['power_cleaned']].dropna())
@@ -418,7 +417,7 @@ def main_transformer_nwp(): # 版本号更新
         is_new_period_start_mask = time_diffs.isnull() | (time_diffs > pd.Timedelta(minutes=15))
         period_starts_indices = df_test_sorted.index[is_new_period_start_mask]
         
-        print(f"\n喵~ Transformer流程：在测试集中识别到 {len(period_starts_indices)} 个预测周期的开始点。")
+        print(f"\nTransformer流程：在测试集中识别到 {len(period_starts_indices)} 个预测周期的开始点。")
         if not period_starts_indices.empty: print(period_starts_indices)
 
         num_steps_per_period = 7 * 24 * 4
@@ -434,7 +433,7 @@ def main_transformer_nwp(): # 版本号更新
             
             df_test_current_period_lookup = df_test_sorted[df_test_sorted.index >= start_dt_of_period]
             if df_test_current_period_lookup.empty:
-                 print(f"喵呜！测试集中找不到 {start_dt_of_period} 之后的数据。跳过此周期。"); continue
+                 print(f"错误：测试集中找不到 {start_dt_of_period} 之后的数据。跳过此周期。"); continue
 
             normalized_preds_for_period = perform_iterative_forecast_for_period_tf(
                 transformer_model, initial_history_features, num_steps_per_period,
@@ -449,9 +448,9 @@ def main_transformer_nwp(): # 版本号更新
             target_ts_len = len(target_timestamps_in_test_period)
 
             if actual_pred_len == 0 and target_ts_len > 0 :
-                print(f"喵呜！周期 {start_dt_of_period} 没有生成预测值，但期望有 {target_ts_len} 个。"); continue
+                print(f"错误：周期 {start_dt_of_period} 没有生成预测值，但期望有 {target_ts_len} 个。"); continue
             if actual_pred_len == 0 and target_ts_len == 0:
-                print(f"喵~ 周期 {start_dt_of_period} 目标时段为空，跳过填充。"); continue
+                print(f"周期 {start_dt_of_period} 目标时段为空，跳过填充。"); continue
             if actual_pred_len > target_ts_len:
                 normalized_preds_for_period = normalized_preds_for_period[:target_ts_len]
             elif actual_pred_len < target_ts_len:
@@ -465,22 +464,22 @@ def main_transformer_nwp(): # 版本号更新
                 df_test_predictions_tf.loc[target_timestamps_in_test_period, 'predicted_power_actual_tf_nwp'] = actual_scale_preds_for_period
                 print(f"  Transformer+NWP周期 {start_dt_of_period} 的预测已填充。")
             else:
-                 print(f"  喵呜！周期 {start_dt_of_period} 预测结果为空或在测试集中找不到对应的目标时间戳。")
+                 print(f"  错误：周期 {start_dt_of_period} 预测结果为空或在测试集中找不到对应的目标时间戳。")
 
-        print(f"\n喵~ Transformer流程：正在将预测结果保存到Excel文件: '{OUTPUT_EXCEL_PATH}'...")
+        print(f"\nTransformer流程：正在将预测结果保存到Excel文件: '{OUTPUT_EXCEL_PATH}'...")
         with pd.ExcelWriter(OUTPUT_EXCEL_PATH) as writer:
             df_train_final.reset_index().to_excel(writer, sheet_name=POWER_TRAIN_SHEET_INPUT, index=False) # 使用输入表名作参考
             df_val_final.reset_index().to_excel(writer, sheet_name=POWER_VAL_SHEET_INPUT, index=False) # 保存处理后的验证集
             df_test_predictions_tf.reset_index().to_excel(writer, sheet_name=POWER_TEST_SHEET_INPUT, index=False)
-        print(f"Transformer+NWP预测结果已成功保存！主人快去看看 '{OUTPUT_EXCEL_PATH}' 吧！")
+        print(f"Transformer+NWP预测结果已成功保存！请查看输出文件 '{OUTPUT_EXCEL_PATH}' 。")
 
     except FileNotFoundError as e:
-        print(f"喵呜！Transformer流程：找不到Excel文件 '{e.filename}'。")
+        print(f"错误：Transformer流程：找不到Excel文件 '{e.filename}'。")
     except KeyError as e:
-         print(f"喵呜！Transformer流程：DataFrame中缺少列 '{e}'。")
+         print(f"错误：Transformer流程：DataFrame中缺少列 '{e}'。")
          traceback.print_exc()
     except Exception as e:
-        print(f"喵呜！Transformer流程：发生意料之外的错误：{e}")
+        print(f"错误：Transformer流程：发生意料之外的错误：{e}")
         traceback.print_exc()
 
 if __name__ == "__main__":

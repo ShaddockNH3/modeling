@@ -22,8 +22,6 @@ P_TRUE_TARGET_CENTER = np.array([0.0, 200.0, 5.0]) # 质心模型
 
 # --- 2. 核心评估函数 (适配问题四, 质心模型) ---
 def calculate_time_centroid_q4(full_strategy):
-    # (函数体与上一个版本完全相同, 此处省略以保持简洁)
-    # (您只需将 problem4_ga_centroid.py 中的函数完整复制到这里即可)
     strats = [full_strategy[0:4], full_strategy[4:8], full_strategy[8:12]]
     uav_names = ["FY1", "FY2", "FY3"]
     dir_m1 = (P_FAKE_TARGET - P_M1_START) / np.linalg.norm(P_FAKE_TARGET - P_M1_START)
@@ -72,7 +70,7 @@ def calculate_time_centroid_q4(full_strategy):
         is_shielded_array[valid_mask] |= bomb_shielded
     return np.sum(is_shielded_array) * dt
 
-# --- 3. ✨【核心改造】清爽的终端输出函数 ---
+# --- 3. 清爽的终端输出函数 ---
 def print_results_terminal(best_strategy, total_time):
     """将最优策略清晰地打印到终端"""
     print("\n\n--- 问题四：最优协同策略详情 ---")

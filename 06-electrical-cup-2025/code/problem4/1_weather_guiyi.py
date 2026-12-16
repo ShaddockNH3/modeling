@@ -2,26 +2,26 @@ import pandas as pd
 import numpy as np # 导入numpy是为了后面选择数值列
 from sklearn.preprocessing import MinMaxScaler
 
-# --- 请主人在这里确认或修改你的文件名和表名 ---
+# --- 请在此处确认或修改文件名和表名 ---
 input_excel_path = 'weather_XG.xlsx' # 包含Sheet1和Sheet2的Excel文件名
 output_excel_path = 'normalized_weather_XG.xlsx' # 新文件名，保存归一化后的结果
 
 sheet_names_to_process = {
     '1h': '1h_normalized', # 原始表名 -> 输出表名
     '1d': '1d_normalized'  # 原始表名 -> 输出表名
-    # 如果主人的表名不同，请在这里修改哦！
+    # 若工作表名不同，请在此处修改。
 }
 
 # --- 要排除在归一化之外的列名 (对所有表都适用) ---
 # 'weather_code (wmo code)' 不参与归一化
 # 时间列 (比如 'time' 或 'date') 通常也不会进行这种数值归一化
 columns_to_exclude_from_scaling = ['time', 'date', 'weather_code (wmo code)'] 
-# !!! 重要：请主人确保这里的列名与您Excel中不想归一化的列的常见名称一致 !!!
+# !!! 重要：请确保这里的列名与您Excel中不想归一化的列的常见名称一致 !!!
 # 代码会自动检查列是否存在，并尝试不区分大小写匹配排除
 
 try:
     # 1. 读取Excel文件中的所有指定工作表
-    print(f"喵~ 正在读取Excel文件: {input_excel_path} 中的工作表...")
+    print(f"正在读取Excel文件: {input_excel_path} 中的工作表...")
     # 使用 sheet_name=None 读取所有表，或者指定表名列表
     try:
         xls = pd.ExcelFile(input_excel_path)
@@ -31,11 +31,11 @@ try:
                 loaded_sheets[original_sheet_name] = pd.read_excel(xls, sheet_name=original_sheet_name)
                 print(f"  已成功读取工作表: '{original_sheet_name}'")
             else:
-                print(f"  喵呜~ 在Excel文件中找不到名为 '{original_sheet_name}' 的工作表，将跳过它。")
+                print(f"  在Excel文件中找不到名为 '{original_sheet_name}' 的工作表，将跳过它。")
         if not loaded_sheets:
-            raise ValueError("喵呜！没有成功读取任何指定的工作表！请检查Excel文件名和表名。")
+            raise ValueError("错误：没有成功读取任何指定的工作表！请检查Excel文件名和表名。")
     except FileNotFoundError:
-        print(f"喵呜！找不到文件 '{input_excel_path}'，主人快检查一下文件名和路径对不对呀？")
+        print(f"错误：找不到文件 '{input_excel_path}'，请检查文件名和路径。")
         exit() # 如果文件都找不到，就不用继续了
 
     # 准备一个Excel写入器，方便把处理后的多个sheet写入同一个新文件
@@ -55,12 +55,12 @@ try:
                     break
             
             if time_col_found:
-                print(f"\n喵~ 正在将 '{time_col_found}' 列转换为日期时间格式...")
+                print(f"\n正在将 '{time_col_found}' 列转换为日期时间格式...")
                 try:
                     df_normalized_sheet[time_col_found] = pd.to_datetime(df_normalized_sheet[time_col_found])
                     print(f"'{time_col_found}' 列已成功转换为日期时间格式！")
                 except Exception as e:
-                    print(f"喵呜~ '{time_col_found}' 列转换失败: {e}。请检查其格式。")
+                    print(f"'{time_col_found}' 列转换失败: {e}。请检查其格式。")
             
             # 2b. 找出需要进行归一化的数值列
             columns_to_scale_this_sheet = []
@@ -74,14 +74,14 @@ try:
                     if pd.api.types.is_numeric_dtype(df_normalized_sheet[col]):
                         columns_to_scale_this_sheet.append(col)
                     else:
-                        print(f"喵~ 列 '{col}' 在工作表 '{original_sheet_name}' 中不是数值类型，将不会被归一化。")
+                        print(f"列 '{col}' 在工作表 '{original_sheet_name}' 中不是数值类型，将不会被归一化。")
                 else:
-                    print(f"喵~ 列 '{col}' 在工作表 '{original_sheet_name}' 中因为在排除列表里，将不会被归一化。")
+                    print(f"列 '{col}' 在工作表 '{original_sheet_name}' 中因为在排除列表里，将不会被归一化。")
 
             if not columns_to_scale_this_sheet:
-                print(f"喵呜！在工作表 '{original_sheet_name}' 中没有找到可以进行归一化的数值列。")
+                print(f"错误：在工作表 '{original_sheet_name}' 中没有找到可以进行归一化的数值列。")
             else:
-                print(f"\n喵~ 在工作表 '{original_sheet_name}' 中，将对以下列进行Min-Max归一化: {columns_to_scale_this_sheet}")
+                print(f"\n在工作表 '{original_sheet_name}' 中，将对以下列进行Min-Max归一化: {columns_to_scale_this_sheet}")
 
                 # 2c. 初始化MinMaxScaler
                 scaler = MinMaxScaler(feature_range=(0, 1))
@@ -96,13 +96,13 @@ try:
             # 3. 将处理后的当前工作表数据写入新的Excel文件
             output_sheet_name_for_this_df = sheet_names_to_process.get(original_sheet_name, original_sheet_name + "_normalized")
             df_normalized_sheet.to_excel(writer, sheet_name=output_sheet_name_for_this_df, index=False)
-            print(f"喵~ 工作表 '{original_sheet_name}' 的处理结果已准备写入到新文件的 '{output_sheet_name_for_this_df}' 工作表。")
+            print(f"工作表 '{original_sheet_name}' 的处理结果已准备写入到新文件的 '{output_sheet_name_for_this_df}' 工作表。")
 
-    print(f"\n\n🎉 喵~ 所有指定工作表处理完毕，结果已美美地保存到: {output_excel_path}，主人快去看看吧！")
+    print(f"\n\n 所有指定工作表处理完毕，结果已美美地保存到: {output_excel_path}，请查看输出文件。")
 
 except ValueError as ve: # 捕获我们自己抛出的ValueError
     print(ve)
 except Exception as e:
-    print(f"喵呜！发生了一个意料之外的错误：{e}")
+    print(f"错误：发生了一个意料之外的错误：{e}")
     import traceback
     traceback.print_exc()

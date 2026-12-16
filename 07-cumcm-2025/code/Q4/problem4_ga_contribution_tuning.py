@@ -23,7 +23,6 @@ P_TRUE_TARGET_CENTER = np.array([0.0, 200.0, 5.0]) # 质心模型
 
 # --- 2. 核心评估函数 (与修正版相同) ---
 def calculate_time_centroid_flexible(strategy_tuples):
-    # (评估函数与上一个版本完全相同, 此处省略)
     if not strategy_tuples: return 0.0
     dir_m1 = (P_FAKE_TARGET - P_M1_START) / np.linalg.norm(P_FAKE_TARGET - P_M1_START)
     v_m1_vector = dir_m1 * V_M1_SPEED
@@ -170,7 +169,7 @@ class ContributionGA:
 if __name__ == "__main__":
     start_time_total = time.time()
     
-    # ✨【核心调参】✨
+    # 
     ga = ContributionGA(
         pop_size=100,             # 每个岛屿的特种兵数量
         generations=600,          # 极长的战役推演时间

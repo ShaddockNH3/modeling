@@ -65,10 +65,8 @@ def inverse_solve(t_det, lam):
     
     return True, strategy
 
-# c. 评估函数 (与之前相同, 用于评估可行策略的最终得分)
 def calculate_obscuration_time(strategy):
-    # 此函数与之前的版本完全相同, 这里省略以保持简洁
-    # You can copy the full function from problem2_ga_final.py
+        # You can copy the full function from problem2_ga_final.py
     flight_angle_deg, flight_speed, t_drop, t_fuse = strategy
     flight_angle_rad = np.deg2rad(flight_angle_deg)
     dir_fy1 = np.array([np.cos(flight_angle_rad), np.sin(flight_angle_rad), 0])

@@ -130,32 +130,36 @@ def dijkstra(graph, start):
 # 计算从每个城市出发的最短路径
 shortest_paths = [dijkstra(travel_time, i) for i in range(len(cities))]
 
-# 找到游玩时间内可以到达最多城市的路径
-def find_best_route(start, available_time):
+# 在时间预算内寻找可游览城市数最多的路线
+# 使用 Dijkstra 得到的最短路时间作为城市间通行时间；由于带时间预算的最长路线
+# 属于 NP-hard 问题，这里采用固定宽度的束搜索（beam search）快速求得高质量可行解。
+def find_best_route(start, available_time, beam_width=2000):
     n = len(cities)
-    max_cities = 0
-    best_route = []
-    
-    def dfs(current_city, remaining_time, visited):
-        nonlocal max_cities, best_route
-        
-        if remaining_time < 0:
-            return
-        
-        if len(visited) > max_cities:
-            max_cities = len(visited)
-            best_route = visited[:]
-        
-        for next_city in range(n):
-            if next_city not in visited:
+    start_route = (start,)
+    states = [(start_route, available_time - play_time[cities[start]])]
+    best_route = list(start_route)
+
+    while states:
+        next_states = []
+        for route, remaining_time in states:
+            current_city = route[-1]
+            for next_city in range(n):
+                if next_city in route:
+                    continue
                 travel_cost = travel_time[current_city][next_city]
                 play_cost = play_time[cities[next_city]]
-                if travel_cost + play_cost <= remaining_time:
-                    visited.append(next_city)
-                    dfs(next_city, remaining_time - travel_cost - play_cost, visited)
-                    visited.pop()
-    
-    dfs(start, available_time - play_time[cities[start]], [start])
+                cost = travel_cost + play_cost
+                if cost <= remaining_time:
+                    new_route = route + (next_city,)
+                    next_states.append((new_route, remaining_time - cost))
+                    if len(new_route) > len(best_route):
+                        best_route = list(new_route)
+        if not next_states:
+            break
+        # 保留路线更长、剩余时间更多的状态
+        next_states.sort(key=lambda x: (len(x[0]), x[1]), reverse=True)
+        states = next_states[:beam_width]
+
     return best_route
 
 # 计算从广州出发的最佳路线

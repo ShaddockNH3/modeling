@@ -169,14 +169,18 @@ def generate_initial_population(size):
 
 # 适应度函数计算，考虑时间和费用
 def fitness(individual):
+    """评价值 = 时间/预算约束内可访问的城市数 - 费用与耗时归一化项。"""
     total_time = play_time[cities[individual[0]]]
     total_cost = ticket_price[cities[individual[0]]]
+    count = 1
     for i in range(1, len(individual)):
-        total_time += travel_time[individual[i-1]][individual[i]] + play_time[cities[individual[i]]]
-        total_cost += travel_cost[individual[i-1]][individual[i]] + ticket_price[cities[individual[i]]]
-        if total_time > available_time or total_cost > budget_limit:
-            return 0
-    return len(individual) / total_cost  # 最大化城市数，最小化费用
+        next_time = total_time + travel_time[individual[i-1]][individual[i]] + play_time[cities[individual[i]]]
+        next_cost = total_cost + travel_cost[individual[i-1]][individual[i]] + ticket_price[cities[individual[i]]]
+        if next_time > available_time or next_cost > budget_limit:
+            break
+        total_time, total_cost = next_time, next_cost
+        count += 1
+    return count - total_time / (available_time * 100) - total_cost / (budget_limit * 100)
 
 # 选择
 def tournament_selection(population, scores, k=tournament_size):
@@ -225,5 +229,18 @@ def genetic_algorithm():
 
 # 计算最佳路线
 best_route_indices = genetic_algorithm()
+def feasible_prefix(individual):
+    total_time = play_time[cities[individual[0]]]
+    total_cost = ticket_price[cities[individual[0]]] if 'ticket_price' in globals() else 0
+    route = [individual[0]]
+    for i in range(1, len(individual)):
+        nt = total_time + travel_time[individual[i-1]][individual[i]] + play_time[cities[individual[i]]]
+        nc = total_cost + (travel_cost[individual[i-1]][individual[i]] + ticket_price[cities[individual[i]]] if 'ticket_price' in globals() else 0)
+        if nt > available_time or nc > budget_limit:
+            break
+        total_time, total_cost = nt, nc
+        route.append(individual[i])
+    return route
+best_route_indices = feasible_prefix(best_route_indices)
 best_route_cities = [cities[i] for i in best_route_indices]
 print("最佳游玩路线: ", best_route_cities)

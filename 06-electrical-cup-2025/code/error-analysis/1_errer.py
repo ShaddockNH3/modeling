@@ -39,7 +39,7 @@ def filter_daylight_and_valid_capacity(df, actual_col, pred_col, cap_col):
     final_mask = final_mask & valid_pred_mask
 
     if not final_mask.any():
-        print(f"喵呜！警告：在为模型 '{pred_col}' 筛选白昼和有效容量数据后，没有剩下任何数据点！")
+        print(f"警告：在为模型 '{pred_col}' 筛选白昼和有效容量数据后，没有剩下任何数据点！")
         return pd.Series(dtype=float), pd.Series(dtype=float), pd.Series(dtype=float), 0
 
     y_true = df.loc[final_mask, actual_col]
@@ -88,7 +88,7 @@ def calculate_qr(y_true, y_pred, capacity, n_samples, threshold=0.25):
 def main_calculate_errors():
     """读取数据，计算所有模型的误差指标，并保存结果"""
     try:
-        print(f"喵~ 正在读取结果文件: '{INPUT_EXCEL_PATH}', 工作表: '{INPUT_SHEET_NAME}'...")
+        print(f"正在读取结果文件: '{INPUT_EXCEL_PATH}', 工作表: '{INPUT_SHEET_NAME}'...")
         df_results = pd.read_excel(INPUT_EXCEL_PATH, sheet_name=INPUT_SHEET_NAME)
         print("数据成功载入！")
 
@@ -96,7 +96,7 @@ def main_calculate_errors():
         required_cols = [ACTUAL_POWER_COL, CAPACITY_COL] + PREDICTION_COLUMNS
         for col in required_cols:
             if col not in df_results.columns:
-                raise KeyError(f"喵呜！数据中缺少必要的列: '{col}'！请检查Excel文件。")
+                raise KeyError(f"错误：数据中缺少必要的列: '{col}'！请检查Excel文件。")
 
         metrics_summary = {} # 用字典存储结果，方便转DataFrame
 
@@ -108,7 +108,7 @@ def main_calculate_errors():
             )
             
             if n_day == 0:
-                print(f"  喵呜！模型 '{model_name}' 在筛选后没有有效的白昼数据点，无法计算指标。")
+                print(f"  错误：模型 '{model_name}' 在筛选后没有有效的白昼数据点，无法计算指标。")
                 e_rmse_val, e_mae_val, e_me_val, r_val, cr_val, qr_val = (np.nan,) * 6
             else:
                 print(f"  筛选出 {n_day} 个有效的白昼数据点进行计算。")
@@ -138,15 +138,15 @@ def main_calculate_errors():
         print(df_metrics_summary)
 
         df_metrics_summary.to_excel(OUTPUT_EXCEL_PATH, index=True)
-        print(f"\n喵~ 误差指标汇总已成功保存到: '{OUTPUT_EXCEL_PATH}'！主人快去查收吧！")
+        print(f"\n误差指标汇总已成功保存到: '{OUTPUT_EXCEL_PATH}'！请查收！")
 
     except FileNotFoundError:
-        print(f"喵呜！找不到结果文件 '{INPUT_EXCEL_PATH}'，请检查文件名和路径哦！")
+        print(f"错误：找不到结果文件 '{INPUT_EXCEL_PATH}'，请检查文件名和路径。")
     except KeyError as e:
-         print(f"喵呜！数据中好像缺少了名为 '{e}' 的列，请检查Excel文件的列名！")
+         print(f"错误：数据中好像缺少了名为 '{e}' 的列，请检查Excel文件的列名！")
          traceback.print_exc()
     except Exception as e:
-        print(f"喵呜！在计算误差指标时发生了意料之外的错误：{e}")
+        print(f"错误：在计算误差指标时发生了意料之外的错误：{e}")
         traceback.print_exc()
 
 if __name__ == "__main__":

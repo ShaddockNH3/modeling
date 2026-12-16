@@ -276,7 +276,7 @@ class IslandGA:
     
     def optimize(self) -> List[Tuple[int, List[float]]]:
         """岛屿模型协同优化"""
-        print(f"🏝️  启动岛屿模型协同优化（{len(self.uav_team)}机协同）")
+        print(f"🏝  启动岛屿模型协同优化（{len(self.uav_team)}机协同）")
         print(f"   种群规模: {self.pop_size}, 迭代数: {self.generations}")
         
         best_team_strategy = None

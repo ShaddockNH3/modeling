@@ -1,5 +1,6 @@
 # problem4_multilinear_regression_fusion.py
 
+import traceback
 import pandas as pd
 import numpy as np
 import os
@@ -30,7 +31,7 @@ def train_and_predict_variable_with_mlr(variable_name, all_dfs_current_sheet):
 
     # 准备目标y (来自数据1)
     if variable_name not in df_target.columns:
-        print(f"      喵呜警告：目标变量 '{variable_name}' 在数据文件1中不存在，跳过此变量。")
+        print(f"      警告：目标变量 '{variable_name}' 在数据文件1中不存在，跳过此变量。")
         return None # 或者返回一个全NaN的Series
     y_series = df_target[variable_name].copy()
 
@@ -46,7 +47,7 @@ def train_and_predict_variable_with_mlr(variable_name, all_dfs_current_sheet):
             feature_col_names.append(feature_col_name)
         else:
             # 如果某个参考文件缺少这个变量，我们可以创建一个全NaN的列，后续用imputer处理
-            print(f"      喵呜提示：参考数据源 {source_id} 缺少变量 '{variable_name}'，将创建NaN列。")
+            print(f"      呜提示：参考数据源 {source_id} 缺少变量 '{variable_name}'，将创建NaN列。")
             # 需要一个与y_series索引对齐的NaN序列
             nan_series = pd.Series(np.nan, index=y_series.index, name=f"{variable_name}_src{source_id}")
             feature_df_list.append(nan_series)
@@ -54,7 +55,7 @@ def train_and_predict_variable_with_mlr(variable_name, all_dfs_current_sheet):
 
 
     if not feature_df_list:
-        print(f"      喵呜警告：变量 '{variable_name}' 在所有参考数据源中均未找到，无法进行回归，跳过。")
+        print(f"      警告：变量 '{variable_name}' 在所有参考数据源中均未找到，无法进行回归，跳过。")
         return y_series # 返回原始目标值，或者None/NaN Series
 
     X_df = pd.concat(feature_df_list, axis=1)
@@ -79,7 +80,7 @@ def train_and_predict_variable_with_mlr(variable_name, all_dfs_current_sheet):
     X_train = X_df_imputed.loc[X_train_raw.index] # 从完整填充后的X中取出训练部分
 
     if X_train.empty or y_train.empty or len(X_train) < len(feature_col_names) + 1 : # 确保有足够数据训练
-        print(f"      喵呜警告：变量 '{variable_name}' 清理NaN后没有足够的数据进行训练 ({len(X_train)}行)，将返回原始目标值（如果可用）或NaN。")
+        print(f"      警告：变量 '{variable_name}' 清理NaN后没有足够的数据进行训练 ({len(X_train)}行)，将返回原始目标值（如果可用）或NaN。")
         # 可以返回原始的y_series，或者一个全NaN的序列
         return pd.Series(np.nan, index=df_target.index, name=variable_name)
 
@@ -90,7 +91,7 @@ def train_and_predict_variable_with_mlr(variable_name, all_dfs_current_sheet):
         model.fit(X_train, y_train)
         print(f"      变量 '{variable_name}' 模型训练完成。")
     except Exception as e_fit:
-        print(f"      喵呜！变量 '{variable_name}' 模型训练失败: {e_fit}。将返回NaN。")
+        print(f"      错误：变量 '{variable_name}' 模型训练失败: {e_fit}。将返回NaN。")
         return pd.Series(np.nan, index=df_target.index, name=variable_name)
 
     # 使用训练好的模型对整个时间段的X_df_imputed进行预测
@@ -105,7 +106,7 @@ def process_all_weather_files_with_mlr():
     读取所有9个天气文件，对每个时间点和每个数值变量执行多点线性回归，
     生成代表光伏电站位置（数据1的位置）的融合天气数据。
     """
-    print("喵~ 开始施展多点线性回归天气融合魔法！")
+    print("开始多点线性回归天气数据融合。")
     
     fused_data_sheets = {} # 用于存储最终融合结果
 
@@ -115,12 +116,12 @@ def process_all_weather_files_with_mlr():
     # 加载数据文件1（目标点/模板）
     target_file_path = os.path.join(BASE_WEATHER_DATA_FOLDER, f"{TARGET_POINT_ID}{FILE_PREFIX}")
     if not os.path.exists(target_file_path):
-        raise FileNotFoundError(f"喵呜！找不到目标点（数据1）的天气文件 '{target_file_path}'！")
+        raise FileNotFoundError(f"错误：找不到目标点（数据1）的天气文件 '{target_file_path}'！")
     xls_target = pd.ExcelFile(target_file_path)
 
     for sheet_name in SHEET_NAMES:
         if sheet_name not in xls_target.sheet_names:
-            print(f"喵呜警告：目标文件1中找不到工作表 '{sheet_name}'，将无法处理此表。")
+            print(f"警告：目标文件1中找不到工作表 '{sheet_name}'，将无法处理此表。")
             continue
         df_target_sheet = pd.read_excel(xls_target, sheet_name=sheet_name)
         if 'time' not in df_target_sheet.columns: 
@@ -133,7 +134,7 @@ def process_all_weather_files_with_mlr():
     for ref_id in REFERENCE_POINT_IDS:
         file_path = os.path.join(BASE_WEATHER_DATA_FOLDER, f"{ref_id}{FILE_PREFIX}")
         if not os.path.exists(file_path):
-            print(f"喵呜警告：找不到参考点 {ref_id} 的天气文件 '{file_path}'，将忽略此数据源。")
+            print(f"警告：找不到参考点 {ref_id} 的天气文件 '{file_path}'，将忽略此数据源。")
             continue
         try:
             xls_ref = pd.ExcelFile(file_path)
@@ -141,18 +142,18 @@ def process_all_weather_files_with_mlr():
                 if sheet_name in xls_ref.sheet_names and sheet_name in all_data_by_sheet_and_id: # 确保目标表也存在
                     df_ref_sheet = pd.read_excel(xls_ref, sheet_name=sheet_name)
                     if 'time' not in df_ref_sheet.columns:
-                        print(f"喵呜警告：参考点 {ref_id} 文件 '{sheet_name}' 中找不到 'time' 列。")
+                        print(f"警告：参考点 {ref_id} 文件 '{sheet_name}' 中找不到 'time' 列。")
                         continue
                     df_ref_sheet['time'] = pd.to_datetime(df_ref_sheet['time'])
                     df_ref_sheet.set_index('time', inplace=True)
                     all_data_by_sheet_and_id[sheet_name][ref_id] = df_ref_sheet
         except Exception as e:
-            print(f"喵呜！读取参考点 {ref_id} 文件时出错: {e}")
+            print(f"错误：读取参考点 {ref_id} 文件时出错: {e}")
 
     # 2. 对每个工作表进行处理
     for sheet_name in SHEET_NAMES:
         if TARGET_POINT_ID not in all_data_by_sheet_and_id.get(sheet_name, {}):
-            print(f"喵呜！工作表 '{sheet_name}' 在数据文件1中缺失或加载失败，跳过此表。")
+            print(f"错误：工作表 '{sheet_name}' 在数据文件1中缺失或加载失败，跳过此表。")
             continue
             
         df_target_template = all_data_by_sheet_and_id[sheet_name][TARGET_POINT_ID]
@@ -178,7 +179,7 @@ def process_all_weather_files_with_mlr():
                 if col_exists_in_any_ref:
                     numeric_cols_for_mlr.append(col)
                 else: # 如果参考文件中都没有这个数值列，就直接用数据1的原始值
-                    print(f"喵~ 列 '{col}' 在所有参考数据中均未找到，将直接使用数据文件1的原始值。")
+                    print(f"列 '{col}' 在所有参考数据中均未找到，将直接使用数据文件1的原始值。")
                     if col in df_target_template.columns:
                          df_fused_sheet[col] = df_target_template[col]
         
@@ -188,7 +189,7 @@ def process_all_weather_files_with_mlr():
         if COLUMN_TO_IGNORE in df_target_template.columns:
             df_fused_sheet[COLUMN_TO_IGNORE] = df_target_template[COLUMN_TO_IGNORE]
         else:
-            print(f"喵呜警告：列 '{COLUMN_TO_IGNORE}' 在数据文件1中不存在，将不会出现在融合结果中。")
+            print(f"警告：列 '{COLUMN_TO_IGNORE}' 在数据文件1中不存在，将不会出现在融合结果中。")
 
         # 对每个数值列训练模型并预测
         for var_name in numeric_cols_for_mlr:
@@ -196,7 +197,7 @@ def process_all_weather_files_with_mlr():
             if predicted_series is not None:
                 df_fused_sheet[var_name] = predicted_series
             else: # 如果预测失败，可以考虑用原始值填充或留空
-                print(f"喵呜！变量 '{var_name}' 预测失败，将尝试使用数据文件1的原始值（如果存在）。")
+                print(f"错误：变量 '{var_name}' 预测失败，将尝试使用数据文件1的原始值（如果存在）。")
                 if var_name in df_target_template.columns:
                     df_fused_sheet[var_name] = df_target_template[var_name] 
                 else:
@@ -208,21 +209,21 @@ def process_all_weather_files_with_mlr():
 
     # 3. 保存结果
     if fused_data_sheets:
-        print(f"\n喵~ 正在将所有融合后的天气数据保存到: {OUTPUT_MLR_EXCEL_PATH}")
+        print(f"\n正在将所有融合后的天气数据保存到: {OUTPUT_MLR_EXCEL_PATH}")
         with pd.ExcelWriter(OUTPUT_MLR_EXCEL_PATH) as writer:
             for sheet_name_out, df_out in fused_data_sheets.items():
                 df_out.reset_index().to_excel(writer, sheet_name=sheet_name_out, index=False)
         print("所有多点线性回归融合的天气数据已成功保存！")
     else:
-        print("喵呜~ 没有任何工作表被成功处理和融合（MLR方法），未生成输出文件。")
+        print("没有任何工作表被成功处理和融合（MLR方法），未生成输出文件。")
 
 
 if __name__ == "__main__":
     if not os.path.isdir(BASE_WEATHER_DATA_FOLDER):
-        print(f"喵呜！错误！找不到天气数据文件夹: '{BASE_WEATHER_DATA_FOLDER}'")
+        print(f"错误：错误！找不到天气数据文件夹: '{BASE_WEATHER_DATA_FOLDER}'")
     else:
         try:
             process_all_weather_files_with_mlr()
         except Exception as e_main:
-            print(f"喵呜！主程序发生严重错误：{e_main}")
+            print(f"错误：主程序发生严重错误：{e_main}")
             traceback.print_exc()

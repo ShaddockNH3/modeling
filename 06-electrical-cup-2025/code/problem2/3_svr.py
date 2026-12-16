@@ -1,4 +1,4 @@
-# 3_svr.py (或者主人喜欢的任何名字)
+# 3_svr.py ()
 
 import pandas as pd
 import numpy as np
@@ -39,14 +39,14 @@ def create_features_svr(df, target_col_name_for_lags='power_normalized', is_trai
     """
     为DataFrame创建滞后特征和时间特征 (与线性回归的特征工程一致)。
     """
-    print(f"喵~ 正在为SVR打造特征积木块 (基于 '{target_col_name_for_lags}')...")
+    print(f"正在为SVR打造特征积木块 (基于 '{target_col_name_for_lags}')...")
     df_featured = df.copy()
 
     for lag in SPECIFIC_LAGS_USED:
         df_featured[f'power_lag_{lag}'] = df_featured[target_col_name_for_lags].shift(lag)
 
     if not isinstance(df_featured.index, pd.DatetimeIndex):
-        raise ValueError("喵呜！DataFrame的索引必须是DatetimeIndex！")
+        raise ValueError("错误：DataFrame的索引必须是DatetimeIndex！")
         
     df_featured['local_time_hour_of_day'] = df_featured.index.hour + df_featured.index.minute / 60.0
     df_featured['dateN'] = df_featured.index.dayofyear
@@ -65,7 +65,7 @@ def create_features_svr(df, target_col_name_for_lags='power_normalized', is_trai
     
     for col_name in FEATURE_NAMES_IN_ORDER:
         if col_name not in df_featured.columns:
-            raise KeyError(f"喵呜！特征工程后，期望的特征列 '{col_name}' 不存在！")
+            raise KeyError(f"错误：特征工程后，期望的特征列 '{col_name}' 不存在！")
             
     print("SVR的特征积木块打造完成！")
     return df_featured
@@ -78,7 +78,7 @@ def get_initial_history_svr(df_train_power_normalized_col,
     history_end_time = test_period_start_time - pd.Timedelta(minutes=15)
     relevant_train_data = df_train_power_normalized_col[df_train_power_normalized_col.index <= history_end_time]
     if len(relevant_train_data) < max_lag_needed:
-        raise ValueError(f"喵呜！训练数据中在 {test_period_start_time} 之前的数据不足 {max_lag_needed} 条 ({len(relevant_train_data)}条)，无法提供足够的初始历史！")
+        raise ValueError(f"错误：训练数据中在 {test_period_start_time} 之前的数据不足 {max_lag_needed} 条 ({len(relevant_train_data)}条)，无法提供足够的初始历史！")
     initial_history = relevant_train_data.iloc[-max_lag_needed:].tolist()
     return initial_history
 
@@ -132,7 +132,7 @@ def perform_iterative_forecast_for_period_svr(trained_svr_model,
     current_history = list(initial_power_history) 
     current_time = pd.Timestamp(period_start_time)
     
-    print(f"喵~ 开始为SVR周期 {period_start_time} 进行 {num_steps_to_forecast} 步迭代预测...")
+    print(f"开始为SVR周期 {period_start_time} 进行 {num_steps_to_forecast} 步迭代预测...")
     for i in range(num_steps_to_forecast):
         time_features = create_time_features_for_timestamp_svr(current_time)
         
@@ -154,7 +154,7 @@ def perform_iterative_forecast_for_period_svr(trained_svr_model,
         current_history.append(predicted_norm_power_step)
         current_time += pd.Timedelta(minutes=15)
         if (i + 1) % 96 == 0:
-             print(f"  喵~ SVR已完成第 {(i + 1) // 96} 天的预测 (共{num_steps_to_forecast//96}天)...")
+             print(f"  SVR已完成第 {(i + 1) // 96} 天的预测 (共{num_steps_to_forecast//96}天)...")
     print(f"SVR周期 {period_start_time} 预测完成！")
     return predictions_normalized
 
@@ -170,9 +170,9 @@ def main_svr():
     """完整执行 SVR 的数据处理、模型训练、预测与保存流程"""
     try:
         # 1. 读取数据
-        print(f"喵~ SVR流程：正在读取已处理的Excel文件: '{PROCESSED_EXCEL_PATH}'...")
+        print(f"SVR流程：正在读取已处理的Excel文件: '{PROCESSED_EXCEL_PATH}'...")
         if not os.path.exists(PROCESSED_EXCEL_PATH):
-            print(f"喵呜！重要提示！找不到 '{PROCESSED_EXCEL_PATH}'。请先运行数据清洗和归一化步骤。")
+            print(f"错误：重要提示！找不到 '{PROCESSED_EXCEL_PATH}'。请先运行数据清洗和归一化步骤。")
             return
 
         df_train_loaded = pd.read_excel(PROCESSED_EXCEL_PATH, sheet_name=TRAIN_SHEET_NAME)
@@ -187,27 +187,27 @@ def main_svr():
 
         # 2. 特征工程 (在训练集上)
         if 'power_normalized' not in df_train_loaded.columns:
-            raise KeyError("喵呜！训练集中找不到 'power_normalized' 列！")
+            raise KeyError("错误：训练集中找不到 'power_normalized' 列！")
         
         df_train_featured = create_features_svr(df_train_loaded, target_col_name_for_lags='power_normalized', is_training=True)
         
         if df_train_featured.empty:
-            print("喵呜！特征工程后SVR训练数据为空。程序中止。")
+            print("错误：特征工程后SVR训练数据为空。程序中止。")
             return
             
         X_train = df_train_featured[FEATURE_NAMES_IN_ORDER]
         y_train = df_train_featured['y_target'] # 'y_target' 是 'power_normalized'
 
         # 3. 缩放SVR的输入特征 X_train
-        print("\n喵~ 正在为SVR的输入特征进行标准化 (StandardScaler)...")
+        print("\n正在为SVR的输入特征进行标准化 (StandardScaler)...")
         feature_scaler = StandardScaler()
         X_train_scaled = feature_scaler.fit_transform(X_train)
         joblib.dump(feature_scaler, FEATURE_SCALER_SVR_PATH) # 保存特征scaler
         print(f"SVR输入特征的StandardScaler已拟合并保存到: {FEATURE_SCALER_SVR_PATH}")
 
         # 4. 训练SVR模型
-        print("\n喵~ 开始训练SVR模型 (这可能需要一点时间哦)...")
-        # 主人可以调整SVR的参数，比如kernel, C, gamma, epsilon
+        print("\n开始训练SVR模型 (这可能需要一点时间哦)...")
+        # 可调整 SVR 参数，比如kernel, C, gamma, epsilon
         # 常用的kernel是 'rbf'。C是正则化参数。gamma是RBF核的系数。
         svr_model = SVR(kernel='rbf', C=1.0, epsilon=0.1, gamma='scale') 
         start_time = time.time()
@@ -220,7 +220,7 @@ def main_svr():
         # 5. 准备用于目标逆转换的Scaler (MinMaxScaler)
         # 这个scaler应该是在 'power_cleaned' 上拟合的
         if 'power_cleaned' not in df_train_loaded.columns:
-            raise KeyError("喵呜！训练集中找不到 'power_cleaned' 列，无法拟合目标逆转换的Scaler！")
+            raise KeyError("错误：训练集中找不到 'power_cleaned' 列，无法拟合目标逆转换的Scaler！")
         
         target_scaler = MinMaxScaler(feature_range=(0, 1))
         target_scaler.fit(df_train_loaded[['power_cleaned']])
@@ -234,7 +234,7 @@ def main_svr():
 
         time_diffs = df_test_predictions_svr.index.to_series().diff()
         period_starts_indices = df_test_predictions_svr.index[(time_diffs > pd.Timedelta(minutes=15)) | (time_diffs.isnull())]
-        print(f"\n喵~ SVR流程：在测试集中识别到 {len(period_starts_indices)} 个预测周期的开始点。")
+        print(f"\nSVR流程：在测试集中识别到 {len(period_starts_indices)} 个预测周期的开始点。")
 
         num_steps_per_period = 7 * 24 * 4
 
@@ -248,7 +248,7 @@ def main_svr():
             )
             
             if not initial_history_norm or len(initial_history_norm) < MAX_LAG:
-                print(f"  喵呜！SVR无法为 {start_dt_of_period} 获取足够的初始历史，跳过此周期。")
+                print(f"  错误：SVR无法为 {start_dt_of_period} 获取足够的初始历史，跳过此周期。")
                 continue
 
             normalized_preds_for_period = perform_iterative_forecast_for_period_svr(
@@ -274,23 +274,23 @@ def main_svr():
                 df_test_predictions_svr.loc[target_timestamps_in_test, 'predicted_power_actual_svr'] = actual_scale_preds_for_period
                 print(f"  SVR周期 {start_dt_of_period} 的预测已填充。")
             else:
-                print(f"  喵呜！SVR警告！周期 {start_dt_of_period} 的预测长度与测试集中对应时段长度不匹配！")
+                print(f"  错误：SVR警告！周期 {start_dt_of_period} 的预测长度与测试集中对应时段长度不匹配！")
 
         # 保存结果
-        print(f"\n喵~ SVR流程：正在将预测结果保存到Excel文件: '{OUTPUT_EXCEL_PATH}'...")
+        print(f"\nSVR流程：正在将预测结果保存到Excel文件: '{OUTPUT_EXCEL_PATH}'...")
         with pd.ExcelWriter(OUTPUT_EXCEL_PATH) as writer:
             df_train_loaded.reset_index().to_excel(writer, sheet_name=TRAIN_SHEET_NAME, index=False)
             df_test_predictions_svr.reset_index().to_excel(writer, sheet_name=TEST_SHEET_NAME, index=False)
-        print(f"SVR预测结果已成功保存！主人快去看看 '{OUTPUT_EXCEL_PATH}' 吧！")
+        print(f"SVR预测结果已成功保存！请查看输出文件 '{OUTPUT_EXCEL_PATH}' 。")
 
     except FileNotFoundError:
-        print(f"喵呜！SVR流程：找不到Excel文件 '{PROCESSED_EXCEL_PATH}'。")
+        print(f"错误：SVR流程：找不到Excel文件 '{PROCESSED_EXCEL_PATH}'。")
     except KeyError as e:
-         print(f"喵呜！SVR流程：DataFrame中缺少列 '{e}'。")
+         print(f"错误：SVR流程：DataFrame中缺少列 '{e}'。")
          import traceback
          traceback.print_exc()
     except Exception as e:
-        print(f"喵呜！SVR流程：发生意料之外的错误：{e}")
+        print(f"错误：SVR流程：发生意料之外的错误：{e}")
         import traceback
         traceback.print_exc()
 

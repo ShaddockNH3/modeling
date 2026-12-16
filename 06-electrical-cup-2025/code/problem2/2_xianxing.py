@@ -1,4 +1,4 @@
-# 2_xianxing.py (或者主人喜欢的任何名字)
+# 2_xianxing.py ()
 
 import pandas as pd
 import numpy as np
@@ -18,7 +18,7 @@ OUTPUT_EXCEL_PATH = 'problem2_forecast_results.xlsx' # 保存最终预测结果�
 MODEL_PATH = 'linear_regression_model.joblib'
 SCALER_PATH = 'min_max_scaler.joblib'
 
-# --- 特征工程和模型参数设定 (主人需要根据实际情况仔细设定这些！) ---
+# --- 特征工程和模型参数设定 (需根据实际情况设定) ---
 # 假设这是模型训练时最终确定的特征名称列表和顺序
 # 这些特征名需要在特征工程步骤中被创建出来
 FEATURE_NAMES_IN_ORDER = [
@@ -42,7 +42,7 @@ def create_features(df, target_col_name='power_normalized', is_training=True):
     如果是训练，目标列 y 也会被创建（即当前的 target_col_name）。
     如果是为预测准备单步输入，则 target_col_name 不用于y。
     """
-    print(f"喵~ 正在为数据打造特征积木块 (基于 '{target_col_name}')...")
+    print(f"正在为数据打造特征积木块 (基于 '{target_col_name}')...")
     df_featured = df.copy()
 
     # a. 创建滞后特征
@@ -53,7 +53,7 @@ def create_features(df, target_col_name='power_normalized', is_training=True):
     # b. 创建时间特征
     # 确保索引是DatetimeIndex
     if not isinstance(df_featured.index, pd.DatetimeIndex):
-        raise ValueError("喵呜！DataFrame的索引必须是DatetimeIndex才能创建时间特征！")
+        raise ValueError("错误：DataFrame的索引必须是DatetimeIndex才能创建时间特征！")
         
     df_featured['local_time_hour_of_day'] = df_featured.index.hour + df_featured.index.minute / 60.0
     df_featured['dateN'] = df_featured.index.dayofyear
@@ -76,7 +76,7 @@ def create_features(df, target_col_name='power_normalized', is_training=True):
     for col_name in FEATURE_NAMES_IN_ORDER:
         if col_name not in df_featured.columns:
             # 这是一个重要检查，如果模型训练的特征这里没生成，后面会出错
-            raise KeyError(f"喵呜！特征工程后，期望的特征列 '{col_name}' 不存在！请检查 create_features 函数和 FEATURE_NAMES_IN_ORDER。")
+            raise KeyError(f"错误：特征工程后，期望的特征列 '{col_name}' 不存在！请检查 create_features 函数和 FEATURE_NAMES_IN_ORDER。")
             
     print("特征积木块打造完成！")
     return df_featured
@@ -90,7 +90,7 @@ def get_initial_history(df_train_power_normalized_col,
     history_end_time = test_period_start_time - pd.Timedelta(minutes=15)
     relevant_train_data = df_train_power_normalized_col[df_train_power_normalized_col.index <= history_end_time] # 使用 <= 以包含边界
     if len(relevant_train_data) < max_lag_needed:
-        raise ValueError(f"喵呜！训练数据中在 {test_period_start_time} 之前的数据不足 {max_lag_needed} 条 ({len(relevant_train_data)}条)，无法提供足够的初始历史！")
+        raise ValueError(f"错误：训练数据中在 {test_period_start_time} 之前的数据不足 {max_lag_needed} 条 ({len(relevant_train_data)}条)，无法提供足够的初始历史！")
     initial_history = relevant_train_data.iloc[-max_lag_needed:].tolist()
     return initial_history
 
@@ -144,7 +144,7 @@ def perform_iterative_forecast_for_period(trained_model,
     current_history = list(initial_power_history) 
     current_time = pd.Timestamp(period_start_time)
     
-    print(f"喵~ 开始为周期 {period_start_time} 进行 {num_steps_to_forecast} 步迭代预测...")
+    print(f"开始为周期 {period_start_time} 进行 {num_steps_to_forecast} 步迭代预测...")
     for i in range(num_steps_to_forecast):
         time_features = create_time_features_for_timestamp(current_time)
         feature_vector = construct_feature_vector_for_step(
@@ -160,7 +160,7 @@ def perform_iterative_forecast_for_period(trained_model,
         current_history.append(predicted_norm_power_step)
         current_time += pd.Timedelta(minutes=15)
         if (i + 1) % 96 == 0:
-             print(f"  喵~ 已完成第 {(i + 1) // 96} 天的预测 (共{num_steps_to_forecast//96}天)...")
+             print(f"  已完成第 {(i + 1) // 96} 天的预测 (共{num_steps_to_forecast//96}天)...")
     print(f"周期 {period_start_time} 预测完成！")
     return predictions_normalized
 
@@ -177,11 +177,11 @@ def main():
     """完整执行 问题二 的数据处理、模型训练、预测与保存流程"""
     try:
         # 1. 读取处理好的训练集和测试集数据
-        print(f"喵~ 正在读取已处理的Excel文件: '{PROCESSED_EXCEL_PATH}'...")
+        print(f"正在读取已处理的Excel文件: '{PROCESSED_EXCEL_PATH}'...")
         if not os.path.exists(PROCESSED_EXCEL_PATH):
-            print(f"喵呜！重要提示！找不到上一步处理好的文件 '{PROCESSED_EXCEL_PATH}'。")
+            print(f"错误：重要提示！找不到上一步处理好的文件 '{PROCESSED_EXCEL_PATH}'。")
             print("这个脚本期望您已经运行了数据清洗和归一化，并将结果保存为该文件。")
-            print("如果还没有，请先运行相应的预处理步骤哦！")
+            print("如果还没有，请先运行相应的预处理步骤。")
             return
 
         df_train_loaded = pd.read_excel(PROCESSED_EXCEL_PATH, sheet_name=TRAIN_SHEET_NAME)
@@ -190,7 +190,7 @@ def main():
         # 确保 'date' 列是 datetime 类型并设为索引
         for df_ in [df_train_loaded, df_test_loaded]:
             if 'date' not in df_.columns:
-                raise KeyError("喵呜！'date' 列在Excel中找不到，请检查列名！")
+                raise KeyError("错误：'date' 列在Excel中找不到，请检查列名！")
             df_['date'] = pd.to_datetime(df_['date'])
             df_.set_index('date', inplace=True)
         
@@ -200,19 +200,19 @@ def main():
         # 2. 特征工程 (在训练集上)
         # 我们需要 'power_normalized' 列进行滞后项创建和作为目标
         if 'power_normalized' not in df_train_loaded.columns:
-            raise KeyError("喵呜！训练集中找不到 'power_normalized' 列，无法进行特征工程和训练！")
+            raise KeyError("错误：训练集中找不到 'power_normalized' 列，无法进行特征工程和训练！")
         
         df_train_featured = create_features(df_train_loaded, target_col_name='power_normalized', is_training=True)
         
         if df_train_featured.empty:
-            print("喵呜！特征工程后训练数据为空，可能是滞后项设置过大或数据不足。程序中止。")
+            print("错误：特征工程后训练数据为空，可能是滞后项设置过大或数据不足。程序中止。")
             return
             
         X_train = df_train_featured[FEATURE_NAMES_IN_ORDER]
         y_train = df_train_featured['y_target'] # 'y_target' 是 'power_normalized'
 
         # 3. 训练线性回归模型
-        print("\n喵~ 开始训练线性回归模型...")
+        print("\n开始训练线性回归模型...")
         linear_model = LinearRegression()
         linear_model.fit(X_train, y_train)
         print("线性回归模型训练完成！")
@@ -223,7 +223,7 @@ def main():
         # 4. 拟合Scaler (在训练集的 'power_cleaned' 列上)
         #    我们假设 'power_cleaned' 列存在于 df_train_loaded 中，用于确定原始数据的范围
         if 'power_cleaned' not in df_train_loaded.columns:
-            raise KeyError("喵呜！训练集中找不到 'power_cleaned' 列，无法拟合Scaler以进行逆转换！")
+            raise KeyError("错误：训练集中找不到 'power_cleaned' 列，无法拟合Scaler以进行逆转换！")
         
         scaler_to_fit = MinMaxScaler(feature_range=(0, 1))
         # Scaler 在 fit 时期望输入是2D的
@@ -241,7 +241,7 @@ def main():
         # 识别测试周期
         time_diffs = df_test_predictions.index.to_series().diff()
         period_starts_indices = df_test_predictions.index[(time_diffs > pd.Timedelta(minutes=15)) | (time_diffs.isnull())]
-        print(f"\n喵~ 在测试集中识别到 {len(period_starts_indices)} 个预测周期的开始点。")
+        print(f"\n在测试集中识别到 {len(period_starts_indices)} 个预测周期的开始点。")
 
         num_steps_per_period = 7 * 24 * 4
 
@@ -255,7 +255,7 @@ def main():
             )
             
             if not initial_history_norm or len(initial_history_norm) < MAX_LAG:
-                print(f"  喵呜！无法为 {start_dt_of_period} 获取足够的初始历史，跳过此周期。")
+                print(f"  错误：无法为 {start_dt_of_period} 获取足够的初始历史，跳过此周期。")
                 continue
 
             normalized_preds_for_period = perform_iterative_forecast_for_period(
@@ -282,23 +282,23 @@ def main():
                 df_test_predictions.loc[target_timestamps_in_test, 'predicted_power_actual'] = actual_scale_preds_for_period
                 print(f"  周期 {start_dt_of_period} 的预测已填充。")
             else:
-                print(f"  喵呜！警告！周期 {start_dt_of_period} 的预测长度 ({len(normalized_preds_for_period)}) 与测试集中对应时段长度 ({len(target_timestamps_in_test)}) 不匹配！")
+                print(f"  警告！周期 {start_dt_of_period} 的预测长度 ({len(normalized_preds_for_period)}) 与测试集中对应时段长度 ({len(target_timestamps_in_test)}) 不匹配！")
 
         # 保存包含预测结果的整个测试集（和原始训练集）到新的Excel文件
-        print(f"\n喵~ 正在将预测结果保存到Excel文件: '{OUTPUT_EXCEL_PATH}'...")
+        print(f"\n正在将预测结果保存到Excel文件: '{OUTPUT_EXCEL_PATH}'...")
         with pd.ExcelWriter(OUTPUT_EXCEL_PATH) as writer:
             df_train_loaded.reset_index().to_excel(writer, sheet_name=TRAIN_SHEET_NAME, index=False)
             df_test_predictions.reset_index().to_excel(writer, sheet_name=TEST_SHEET_NAME, index=False)
-        print(f"预测结果已成功保存！主人快去看看 '{OUTPUT_EXCEL_PATH}' 吧！")
+        print(f"预测结果已成功保存！请查看输出文件 '{OUTPUT_EXCEL_PATH}' 。")
 
     except FileNotFoundError:
-        print(f"喵呜！找不到Excel文件 '{PROCESSED_EXCEL_PATH}'，请确保它和脚本在同一目录，或者路径正确哦！")
+        print(f"错误：找不到Excel文件 '{PROCESSED_EXCEL_PATH}'，请确保它和脚本在同一目录，或者路径正确。")
     except KeyError as e:
-         print(f"喵呜！DataFrame中好像缺少了名为 '{e}' 的列，请检查Excel文件中的列名，或者确保模型训练的特征都存在哦！")
+         print(f"错误：DataFrame中好像缺少了名为 '{e}' 的列，请检查Excel文件中的列名，或者确保模型训练的特征都存在。")
          import traceback
          traceback.print_exc()
     except Exception as e:
-        print(f"喵呜！发生了一个意料之外的错误：{e}")
+        print(f"错误：发生了一个意料之外的错误：{e}")
         import traceback
         traceback.print_exc()
 

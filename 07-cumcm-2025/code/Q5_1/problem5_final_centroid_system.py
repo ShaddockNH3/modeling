@@ -215,7 +215,7 @@ class StrategicLayer:
         assignment = {missile_id: [] for missile_id in self.missiles}
         available_uavs = list(self.uavs)
         
-        print(f"\n🎯 威胁优先级分配:")
+        print(f"\n 威胁优先级分配:")
         for missile_id in sorted_missiles:
             threat_level = missile_threats[missile_id]
             
@@ -294,7 +294,7 @@ class ExecutionLayer:
         
     def single_uav_optimization(self, missile_id: int, uav_id: int) -> List[float]:
         """单无人机精确优化（调用optimizers工具箱）"""
-        print(f"    ⚙️  执行层：{UAV_INFO[uav_id]['name']} vs {MISSILE_INFO[missile_id]['name']}")
+        print(f"    ⚙  执行层：{UAV_INFO[uav_id]['name']} vs {MISSILE_INFO[missile_id]['name']}")
         
         # 调用优化器工具箱的最强算法
         optimal_strategy, optimal_effect = self.toolbox.solve_single_uav_single_missile(
@@ -305,7 +305,7 @@ class ExecutionLayer:
             generations=500    # 增加迭代数
         )
         
-        print(f"    ✅ 执行层优化完成，效果: {optimal_effect:.4f}s")
+        print(f"     执行层优化完成，效果: {optimal_effect:.4f}s")
         return optimal_strategy
 
 # --- 6. 多层架构集成系统 ---
@@ -328,7 +328,7 @@ class CentroidMultiLayerSystem:
         start_time = time.time()
         
         # 第一层：战略层 - 威胁评估与任务分配
-        print("\n🎯 第一层：战略层分析...")
+        print("\n 第一层：战略层分析...")
         missile_assignment = self.strategic_layer.auction_based_assignment()
         
         # 第二层+第三层：战术协同+执行优化
@@ -338,7 +338,7 @@ class CentroidMultiLayerSystem:
             if not uav_team:
                 continue
                 
-            print(f"\n🚀 处理导弹 {MISSILE_INFO[missile_id]['name']}...")
+            print(f"\n 处理导弹 {MISSILE_INFO[missile_id]['name']}...")
             
             # 第二层：战术层协同优化
             team_strategies = self.tactical_layer.optimize_team_cooperation(missile_id, uav_team)
@@ -351,12 +351,12 @@ class CentroidMultiLayerSystem:
         simple_effect = calculate_shielding_time_centroid(final_strategy, use_threat_weighting=False)
         
         print(f"\n" + "="*80)
-        print(f"🎉 三层架构优化完成！")
-        print(f"⏱️  总优化时间: {optimization_time:.2f}s")
-        print(f"🎯 威胁加权效益: {total_effect:.4f}")
-        print(f"📊 简单求和效益: {simple_effect:.4f}")
-        print(f"💡 智能化提升: {((total_effect-simple_effect)/simple_effect)*100:.2f}%")
-        print(f"🔬 使用模型: Q1质心模型")
+        print(f" 三层架构优化完成！")
+        print(f"  总优化时间: {optimization_time:.2f}s")
+        print(f" 威胁加权效益: {total_effect:.4f}")
+        print(f" 简单求和效益: {simple_effect:.4f}")
+        print(f" 智能化提升: {((total_effect-simple_effect)/simple_effect)*100:.2f}%")
+        print(f" 使用模型: Q1质心模型")
         print("="*80)
         
         return final_strategy
@@ -459,17 +459,17 @@ def main():
     
     # 输出系统总结
     print(f"\n" + "="*100)
-    print(f"📊 最终系统性能报告")
+    print(f" 最终系统性能报告")
     print(f"="*100)
-    print(f"⏱️  总运行时间: {total_time:.2f}s")
-    print(f"🎯 威胁加权效益: {total_effect:.4f}")
-    print(f"📊 简单求和效益: {simple_effect:.4f}")
-    print(f"💡 智能化提升: {system_stats['improvement']:.2f}%")
-    print(f"🔬 技术特点: Q1质心模型 + README三层架构 + optimizers工具箱")
-    print(f"📈 参数设置: 种群200, 迭代500代, 高精度优化")
+    print(f"  总运行时间: {total_time:.2f}s")
+    print(f" 威胁加权效益: {total_effect:.4f}")
+    print(f" 简单求和效益: {simple_effect:.4f}")
+    print(f" 智能化提升: {system_stats['improvement']:.2f}%")
+    print(f" 技术特点: Q1质心模型 + README三层架构 + optimizers工具箱")
+    print(f" 参数设置: 种群200, 迭代500代, 高精度优化")
     
     # 详细策略输出
-    print(f"\n📋 详细策略参数:")
+    print(f"\n 详细策略参数:")
     for missile_id, uav_strategies in optimal_strategy.items():
         print(f"\n导弹 {MISSILE_INFO[missile_id]['name']}:")
         for uav_id, strategy in uav_strategies:
@@ -477,7 +477,7 @@ def main():
             print(f"  {UAV_INFO[uav_id]['name']}: 角度{angle:.1f}°, 速度{speed:.1f}m/s, "
                   f"投放{t_drop:.2f}s, 引信{t_fuse:.2f}s")
     
-    print(f"\n🎉 问题五完整解决方案已生成！")
+    print(f"\n 问题五完整解决方案已生成！")
     print("="*100)
     
     return optimal_strategy

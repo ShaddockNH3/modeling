@@ -2,7 +2,7 @@
 
 ## 获奖
 
-F 奖 / Finalist（A 题）
+F 奖（Finalist，A 题）
 
 ## 简介
 
@@ -11,48 +11,75 @@ F 奖 / Finalist（A 题）
 ## 目录结构
 
 - `paper/mcm-icm-2025-paper.pdf`：论文终稿（25 页）
-- `code/`：主流程脚本；`code/data-analysis/`：点云读取、清洗、特征分析脚本
-- `figures/`：结果可视化（梯度、散度、旋度、对比图、k-means 等）
-- `data/README.md`：数据占位说明（点云约 767 MB，未入库）
+- `code/`：主流程与特征场脚本（英文命名：`q4_field_features.py`、`q4_linear_regression.py`、`q4_ply_to_csv.py`、`influence_factors.py`、`kernel_functions.py`、`normal_distribution_demo.py`）
+- `code/data-analysis/`：点云/数据分析脚本（`00_ply_to_csv.py`、`01_surface_normals.py`、`02_hke_graph.py`、`03_frequency_curve.py`、`04_surface_data.py`、`05_common_analysis.py`、`10_environment_material.py`、`11_wear_analysis.py`、`12_mexico.py`、`13_japan.py`、`14_visualize_q1.py`、`divergence_demo.py`、`environment_demo.py`、`mexico_japan_compare.py`）
+- `figures/`：论文图表与结果可视化
+- `requirements.txt` / `requirements.lock.txt`：依赖清单与实测环境锁定版本
+- `data/README.md`：数据占位说明
+
+## 数据获取
+
+派生数据已打包在 GitHub Release（标签 `data-v1`，约 5.2 MB）：
+
+```bash
+gh release download data-v1 -R ShaddockNH3/modeling -p "04-mcm-icm-2025-derived-data.zip"
+unzip 04-mcm-icm-2025-derived-data.zip -d code/
+```
+
+> 压缩包内容：`code/q2_1.csv`~`q2_6.csv`、`code/data1.csv`~`data6.csv`、`code/data-analysis/data.csv`、`code/data-analysis/q1.csv`、`code/data-analysis/detailed_surface_data.csv`。
+> 原始点云（`.e57`/`.ply`，约 767 MB）与转换所需的 `converted_file.ply`、`*.ply` 体积过大，未随仓库/Release 分发，运行 `00_ply_to_csv.py`、`q4_ply_to_csv.py` 前需从官方渠道获取原始数据。
 
 ## 环境要求
 
-Python 3.10~3.11（open3d 对 3.13 支持有限），依赖见 `requirements.txt`（numpy / pandas / matplotlib / scikit-learn / scipy / seaborn / open3d）
+- Python 3.12（实测 3.12.3）
+- 依赖：`numpy`、`pandas`、`matplotlib`、`scipy`、`scikit-learn`、`seaborn`、`open3d`
+- `open3d` 在 macOS 上需要 `libusb` 动态库；本次测试机缺少 `libusb-1.0.0.dylib`，导致两个 `open3d` 脚本无法在本机实测（Linux/Colab 或安装 `libusb` 后可运行）。
 
 ## 快速开始
 
-### 1. 安装依赖
-
 ```bash
 cd 04-mcm-icm-2025
 uv venv .venv --python 3.12 && source .venv/bin/activate
-uv pip install -r requirements.txt
-```
+uv pip install -r requirements.lock.txt
+gh release download data-v1 -R ShaddockNH3/modeling -p "04-mcm-icm-2025-derived-data.zip"
+unzip 04-mcm-icm-2025-derived-data.zip -d code/
 
-### 2. 数据准备
-
-需准备官方点云数据（`.e57` / `.ply`）与中间 CSV；脚本默认读取 `data/` 下 `converted_file.ply`、`data.csv`、`q1.csv`、`q2_*.csv` 等文件（与原始脚本工作目录对应）。大型点云建议从官方渠道或后续发布的 Release 附件获取。
-
-### 3. 运行步骤
-
-```bash
-cd 04-mcm-icm-2025
-uv venv .venv --python 3.12 && source .venv/bin/activate
-uv pip install -r requirements.txt
-# 将点云与中间数据放入 code 对应目录（参考 data/README.md 与脚本内文件名）
 cd code/data-analysis
-python 0.open3d.py          # 点云读取与格式转换（e57 → ply/csv）
-python 12.墨西哥.py         # 墨西哥台阶处理
-python 13.日本.py           # 日本台阶处理
-python 10.环境材料以及地貌.py
+MPLBACKEND=Agg python 01_surface_normals.py     # 由 data.csv 生成 q1.csv
+MPLBACKEND=Agg python 03_frequency_curve.py
+MPLBACKEND=Agg python 05_common_analysis.py
+MPLBACKEND=Agg python 14_visualize_q1.py
 cd ..
-python 一大堆东西.py        # 主分析/特征场计算
-python 第四问，线性回归.py
+MPLBACKEND=Agg python q4_field_features.py      # 读取 data1~6.csv，输出 q2_*.csv
+MPLBACKEND=Agg python q4_linear_regression.py
 ```
-预期产物：`figures/` 下的特征场图（梯度/散度/旋度）、墨西哥-日本对比图与第四问回归/偏差图。
 
-## 复现备注
+其余不依赖外部数据的脚本（`influence_factors.py`、`kernel_functions.py`、`normal_distribution_demo.py`、`data-analysis/02_hke_graph.py`、`04_surface_data.py`、`10_environment_material.py`、`11_wear_analysis.py`、`12_mexico.py`、`13_japan.py`、`divergence_demo.py`、`environment_demo.py`、`mexico_japan_compare.py`）可直接运行。
 
-- 本仓库脚本保留原始相对路径与中文文件名，若移动脚本位置需同步调整读取路径。
-- 当前复现状态：**整理中，待逐脚本实测验证**；报告结果来自论文原件，实测输出将在下一轮更新到本 README。
-- 许可：代码 MIT；论文、图表与文档 CC BY-NC-SA 4.0。
+## 实测验证记录（2026-12-16）
+
+环境：Python 3.12.3 + 派生数据，`MPLBACKEND=Agg`。20 个脚本中 **18/20 exit 0**：
+
+| 脚本 | 状态 | 关键输出（实测） |
+| --- | --- | --- |
+| `data-analysis/01_surface_normals.py` | ✅ | 输出 `q1.csv`（修复了 `hmax_minus_z` 列缺失：当仅有 `hmax_z` 时自动计算 `hmax_z - z`） |
+| `data-analysis/03_frequency_curve.py` | ✅ | 读取 `q1.csv` 生成频率曲线（约 24.6 s） |
+| `data-analysis/05_common_analysis.py` | ✅ | 采样输出：5939 → 594 → 43 个网格点 |
+| `data-analysis/14_visualize_q1.py` | ✅ | 读取 `q1.csv` 绘制可视化 |
+| `q4_field_features.py` | ✅ | 读取 data1~6.csv，输出梯度/旋度/散度特征并保存 `q2_1.csv`~`q2_6.csv`（约 45 s） |
+| `q4_linear_regression.py` | ✅ | 读取 `q2_*.csv` 输出线性回归结果与残差 |
+| `data-analysis/00_ply_to_csv.py` | ⛔ | 需原始 `converted_file.ply` 与 `libusb`（本机缺动态库） |
+| `q4_ply_to_csv.py` | ⛔ | 同上，需原始 `.ply` 点云与 `libusb` |
+| 其余 12 个脚本 | ✅ | 均可直接运行并正常退出 |
+
+### 清理内容
+
+- 将中文/随意命名脚本重命名为英文可读名称（映射见上）；目录名全部英文。
+- 清理调试输出（两处 `print("hello world")`）与口语化注释。
+- 修复 `01_surface_normals.py` 对 `hmax_minus_z` 列的硬依赖（兼容旧导出格式）。
+
+> 说明：脚本为论文成稿过程中的分析与出图脚本，不同脚本之间数据文件路径均按原工作目录（当前目录）设定；复现时需按上面顺序运行并保持对应 CSV 位于脚本同级目录。
+
+## 许可
+
+代码 MIT；论文、图表与文档 CC BY-NC-SA 4.0。
