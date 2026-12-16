@@ -44,6 +44,7 @@ def plot_weekly_predictions_grid():
         if 'date' not in df_test_results.columns:
             raise KeyError("错误：数据中找不到 'date' 列，无法按时间处理！")
         df_test_results['date'] = pd.to_datetime(df_test_results['date'])
+        df_test_results = df_test_results.dropna(subset=['date'])
         df_test_results.set_index('date', inplace=True)
         df_test_results.sort_index(inplace=True) # 确保按时间排序
 
@@ -113,7 +114,7 @@ def plot_weekly_predictions_grid():
             # 确定这一周的数据范围
             # 假设每周都是标准的7天，15分钟间隔
             end_date = start_date + pd.Timedelta(days=7) - pd.Timedelta(minutes=15)
-            df_week = df_test_results.loc[start_date:end_date]
+            df_week = df_test_results[(df_test_results.index >= start_date) & (df_test_results.index <= end_date)]
 
             if df_week.empty:
                 print(f"第 {week_idx+1} 周 (从 {start_date} 开始) 数据为空，跳过绘图。")

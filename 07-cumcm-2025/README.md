@@ -77,7 +77,7 @@ cd ../supplementary-analysis-2 && python shenmi.py  # 导弹三维热力图（�
 | `Q3/problem3_ga.py` / `problem3_ga_timing.py` / `problem3_ga_nelder.py` | ✅ | 输出三弹时序最优策略（如 179.46°、138.33 m/s、3 枚弹投放与引信时刻） |
 | `Q4/problem4_final_validation.py` / `problem4_ga.py` / 两个 tuning | ✅（2~92s） | 输出三机协同策略与遮蔽时长（验证脚本输出 11.04 s） |
 | `Q5_2/main.py` | ✅（47.5s） | HERA 规划输出最优评分并保存 `result3.xlsx` |
-| `Q5_1/problem5_final_centroid_system.py` | ⏳ | 种群 200、迭代 500 代，单次运行超过 3 分钟未完成（可运行、耗时较长，建议后台运行） |
+| `Q5_1/problem5_final_centroid_system.py` | ✅（缩减参数冒烟） | 默认种群 200、迭代 500 代运行超过 13 分钟未完成（建议后台运行）；临时副本改 `pop_size=12, generations=3` 后全流程 exit 0 并输出完整策略报告，证明代码链路可运行 |
 | `shenmi.py` / `supplementary-analysis-1/haha.py` / `supplementary-analysis-2/shenmi.py` | ✅ | 分别生成 `result3.xlsx`、`effectiveness_heatmap.png`、`missile_heatmap_white.png` |
 | `q3-q4.py` / `q3_q4_tu.py` / `q5.py` / `Q1/*` / `Q3/r1.py` 等 | ✅ | 正常生成对应图片/结果表 |
 
@@ -87,6 +87,7 @@ cd ../supplementary-analysis-2 && python shenmi.py  # 导弹三维热力图（�
 - 清理注释与输出：删除拟人化/emoji/口语化注释（「小猫娘/主人/喵/魔法/作战指令」等）及「此处省略函数代码，请从上一版复制」的残留占位注释；保留真实算法说明。
 - 修复 `Q5_2/main.py` 保存 Excel 时调用 `openpyxl Worksheet.write_string` 导致的 `AttributeError`，改为用 DataFrame 写入 Summary 表。
 - 修复 `supplementary-analysis-1/haha.py` 对 `result3.xlsx` 的路径依赖（支持读取 `../../results/shenmi_result3.xlsx`）。
+- 说明：`Q5_1/problem5_final_centroid_system.py` 默认参数耗时很长，本次以缩减种群/迭代数的副本验证了输出流程；全量参数结果未在本次重跑。
 
 ## 许可
 

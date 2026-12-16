@@ -1,14 +1,23 @@
+import os
 import pandas as pd
 
 # --- 请在此处确认或修改文件名 ---
 input_csv_path = '1_normalization_train.csv' 
+if not os.path.exists(input_csv_path) and os.path.exists('testproblem1.csv'):
+    input_csv_path = 'testproblem1.csv'  # 兼容仅有 testproblem1.csv 的情况
 output_csv_path = 'daily_2pm_data.csv' # 新文件名，用于保存筛选结果
 
 try:
     # 1. 读取CSV文件，并将'time'列解析为datetime对象
     print(f"正在读取文件: {input_csv_path}")
     # 假设 'time' 列是日期时间列
-    df = pd.read_csv(input_csv_path, parse_dates=['time'])
+    _probe = pd.read_csv(input_csv_path, nrows=0)
+    time_col = 'time' if 'time' in _probe.columns else ('date' if 'date' in _probe.columns else None)
+    if time_col is None:
+        raise ValueError("CSV 中缺少 time/date 时间列")
+    df = pd.read_csv(input_csv_path, parse_dates=[time_col])
+    if time_col != 'time':
+        df = df.rename(columns={time_col: 'time'})
     print("原始数据成功载入，DataFrame的前几行：")
     print(df.head())
     print(f"原始数据共有 {len(df)} 行。")

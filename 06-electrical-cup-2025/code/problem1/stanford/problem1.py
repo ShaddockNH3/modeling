@@ -344,9 +344,6 @@ def run_problem1_calculations(df,
     print("DataFrame已经更新！")
     return df
     
-def helloworld():
-  print("Hello World!")
-
 if __name__ == "__main__":
     try:
         df1 = pd.read_csv("testproblem1.csv")
